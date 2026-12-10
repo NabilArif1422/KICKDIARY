@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html class="dark" lang="id">
+
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>KICKDIARY 26 - Athletic Career OS</title>
-  
+
   <!-- Fonts: Bebas Neue & Montserrat -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -48,9 +52,9 @@
   <style>
     body {
       background-color: #0a0e17;
-      background-image: 
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(229,169,60,0.12), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(78,222,163,0.06), transparent 60%),
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(229, 169, 60, 0.12), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 100%, rgba(78, 222, 163, 0.06), transparent 60%),
         url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=2000&auto=format&fit=crop');
       background-size: cover;
       background-position: center;
@@ -87,19 +91,24 @@
       box-shadow: 0 0 12px rgba(229, 169, 60, 0.3);
     }
 
-    ::-webkit-scrollbar { display: none; }
+    ::-webkit-scrollbar {
+      display: none;
+    }
   </style>
 </head>
-<body class="flex flex-col min-h-screen relative overflow-x-hidden selection:bg-primary-container selection:text-slate-950">
+
+<body
+  class="flex flex-col min-h-screen relative overflow-x-hidden selection:bg-primary-container selection:text-slate-950">
 
   <!-- Header Navigasi -->
-  <header id="main-header" class="hidden sticky top-0 z-40 bg-surface/85 backdrop-blur-xl border-b border-white/10 px-6 py-3 shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
-
+  <header id="main-header"
+    class="hidden sticky top-0 z-40 bg-surface/85 backdrop-blur-xl border-b border-white/10 px-6 py-3 shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
     <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
-      
+
       <!-- Logo Branding -->
       <div class="flex items-center gap-3">
-        <div class="h-8 px-2 bg-primary-container flex items-center justify-center text-slate-950 font-headline text-2xl tracking-wider transform -skew-x-12 shadow-[0_0_15px_rgba(229,169,60,0.4)]">
+        <div
+          class="h-8 px-2 bg-primary-container flex items-center justify-center text-slate-950 font-headline text-2xl tracking-wider transform -skew-x-12 shadow-[0_0_15px_rgba(229,169,60,0.4)]">
           KD26
         </div>
         <div class="flex flex-col">
@@ -108,58 +117,72 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (Multi-View FIFA Style) -->
+      <!-- Navigation Tabs -->
       <nav class="flex items-center gap-1 bg-surface-container-lowest/80 p-1.5 rounded-lg border border-white/5">
-        <button onclick="switchTab('home')" id="tab-btn-home" class="nav-tab font-headline text-lg uppercase px-5 py-1.5 transition-all bg-primary-container text-slate-950 shadow-[0_0_15px_rgba(229,169,60,0.4)]">
+        <button onclick="switchTab('home')" id="tab-btn-home"
+          class="nav-tab font-headline text-lg uppercase px-5 py-1.5 transition-all bg-primary-container text-slate-950 shadow-[0_0_15px_rgba(229,169,60,0.4)]">
           HOME
         </button>
-        <button onclick="switchTab('custom-player')" id="tab-btn-custom-player" class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
+        <button onclick="switchTab('real-player')" id="tab-btn-real-player"
+          class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
+          REAL PLAYER
+        </button>
+        <button onclick="switchTab('custom-player')" id="tab-btn-custom-player"
+          class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
           CUSTOM PLAYER
         </button>
-        <button onclick="switchTab('story-vault')" id="tab-btn-story-vault" class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
+        <button onclick="switchTab('story-vault')" id="tab-btn-story-vault"
+          class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
           STORY VAULT
         </button>
-        <button onclick="switchTab('profile')" id="tab-btn-profile" class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
+        <button onclick="switchTab('profile')" id="tab-btn-profile"
+          class="nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all">
           MY PROFILE
+        </button>
+        <button onclick="switchTab('admin')" id="tab-btn-admin"
+          class="nav-tab hidden font-headline text-lg uppercase px-4 py-1.5 text-rose-400 hover:text-white hover:bg-rose-500/20 border border-rose-500/40 transition-all flex items-center gap-1.5 shadow-[0_0_12px_rgba(244,63,94,0.2)]">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+          <span>ADMIN</span>
         </button>
       </nav>
 
       <!-- User Tier & Action -->
       <div class="flex items-center gap-3">
         <div class="hidden md:flex items-center bg-surface-container-lowest/90 px-3 py-1 border border-white/5">
-          <span class="bg-primary/20 text-primary font-bold text-[11px] px-2 py-0.5 tracking-wider uppercase" id="nav-tier-badge">FREE TIER</span>
-          <button onclick="showRoadmapModal('Sistem Langganan Berbayar & Payment Gateway')" class="ml-2 bg-primary-container hover:bg-primary text-slate-950 font-headline text-base tracking-wider px-2.5 py-0.5 transition uppercase font-bold">
-            UPGRADE
-          </button>
+          <span class="bg-primary/20 text-primary font-bold text-[11px] px-2.5 py-0.5 tracking-wider uppercase"
+            id="nav-tier-badge">FREE TIER</span>
         </div>
 
         <div class="flex items-center gap-2 pl-3 border-l border-white/10">
-          <div id="nav-user-avatar" class="w-8 h-8 rounded-full bg-surface-container-high border border-primary/40 flex items-center justify-center font-bold text-xs text-primary uppercase shadow-[0_0_8px_rgba(255,198,101,0.3)]">
+          <div id="nav-user-avatar"
+            class="w-8 h-8 rounded-full bg-surface-container-high border border-primary/40 flex items-center justify-center font-bold text-xs text-primary uppercase shadow-[0_0_8px_rgba(255,198,101,0.3)]">
             U
           </div>
-          <span id="nav-user-name" class="hidden lg:inline text-xs font-bold text-on-surface uppercase max-w-[130px] truncate">Pemain</span>
-          <button onclick="confirmLogout()" title="Keluar dari sesi" class="p-1.5 rounded text-on-surface-variant hover:text-rose-400 hover:bg-rose-500/10 transition">
+          <span id="nav-user-name"
+            class="hidden lg:inline text-xs font-bold text-on-surface uppercase max-w-[130px] truncate">Pemain</span>
+          <button onclick="confirmLogout()" title="Keluar dari sesi"
+            class="p-1.5 rounded text-on-surface-variant hover:text-rose-400 hover:bg-rose-500/10 transition">
             <span class="material-symbols-outlined text-[18px]">logout</span>
           </button>
         </div>
-
       </div>
 
     </div>
   </header>
 
   <!-- Broadcast Telemetry Line -->
-  <div id="telemetry-bar" class="hidden w-full bg-surface-container-lowest/90 px-6 py-1.5 border-b border-white/5 text-[11px] text-on-surface-variant font-semibold">
+  <div id="telemetry-bar"
+    class="hidden w-full bg-surface-container-lowest/90 px-6 py-1.5 border-b border-white/5 text-[11px] text-on-surface-variant font-semibold">
     <div class="max-w-[1600px] mx-auto flex items-center justify-between">
       <div class="flex items-center gap-3">
         <span class="w-2 h-2 bg-primary transform -skew-x-12 inline-block"></span>
-        <span class="tracking-widest uppercase text-primary font-bold">AI MATCHDAY CENTRAL</span>
+        <span class="tracking-widest uppercase text-primary font-bold">MATCHDAY CENTRAL</span>
         <span class="text-white/20">|</span>
         <span class="text-secondary flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> ENGINE ACTIVE
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> SYSTEM ONLINE
         </span>
       </div>
-      <span class="uppercase tracking-wider text-slate-400">MODE 2: CUSTOM PLAYER (AMATIR)</span>
+      <span class="uppercase tracking-wider text-slate-400">CATATAN KARIR SEPAKBOLA AMATIR</span>
     </div>
   </div>
 
@@ -170,22 +193,32 @@
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center">
 
     <!-- View Autentikasi -->
-    <section id="view-auth" class="w-full max-w-md mx-auto my-auto fifa-card rounded-2xl p-7 sm:p-8 relative overflow-hidden border border-white/10">
+    <section id="view-auth"
+      class="w-full max-w-md mx-auto my-auto fifa-card rounded-2xl p-7 sm:p-8 relative overflow-hidden border border-white/10">
 
       <div class="text-center mb-6">
-        <div class="h-10 w-24 bg-primary-container flex items-center justify-center text-slate-950 font-headline text-3xl tracking-wider transform -skew-x-12 mx-auto mb-3 shadow-[0_0_20px_rgba(229,169,60,0.5)] font-bold">
+        <div
+          class="h-10 w-24 bg-primary-container flex items-center justify-center text-slate-950 font-headline text-3xl tracking-wider transform -skew-x-12 mx-auto mb-3 shadow-[0_0_20px_rgba(229,169,60,0.5)] font-bold">
           KD26
         </div>
         <h1 class="font-headline text-3xl tracking-wider text-white">KICK<span class="text-primary">DIARY</span></h1>
         <p class="text-xs text-on-surface-variant mt-1">Ubah Data Pertandingan Menjadi Narasi Juara</p>
       </div>
 
+      <!-- Banner Info jika penerima membuka link share story dan belum login (FR-020) -->
+      <div id="shared-story-login-banner"
+        class="hidden mb-4 p-3 rounded-lg bg-secondary/15 border border-secondary/40 text-xs text-secondary font-semibold">
+        Anda membuka tautan Story yang dibagikan. Silakan login terlebih dahulu untuk membaca isi lengkap Story.
+      </div>
+
       <!-- Auth Tabs -->
-      <div class="flex bg-surface-container-lowest p-1 mb-6 border border-white/5">
-        <button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-1.5 font-headline text-base tracking-wider transition bg-primary-container text-slate-950 font-bold">
+      <div id="auth-tabs-bar" class="flex bg-surface-container-lowest p-1 mb-6 border border-white/5">
+        <button id="auth-tab-login" onclick="setAuthMode('login')"
+          class="flex-1 py-1.5 font-headline text-base tracking-wider transition bg-primary-container text-slate-950 font-bold">
           MASUK
         </button>
-        <button id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-1.5 font-headline text-base tracking-wider transition text-on-surface-variant hover:text-white">
+        <button id="auth-tab-register" onclick="setAuthMode('register')"
+          class="flex-1 py-1.5 font-headline text-base tracking-wider transition text-on-surface-variant hover:text-white">
           DAFTAR AKUN
         </button>
       </div>
@@ -194,13 +227,17 @@
       <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Email</label>
-          <input type="email" id="login-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 fifa-input text-sm" />
+          <input type="email" id="login-email" required placeholder="nama@email.com"
+            class="w-full px-3.5 py-2.5 fifa-input text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Password</label>
-          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 fifa-input text-sm" />
+          <label
+            class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 fifa-input text-sm" />
         </div>
-        <button type="submit" id="btn-login-submit" class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition uppercase shadow-[0_0_20px_rgba(229,169,60,0.4)] font-bold mt-2">
+        <button type="submit" id="btn-login-submit"
+          class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition uppercase shadow-[0_0_20px_rgba(229,169,60,0.4)] font-bold mt-2">
           MASUK KE SISTEM
         </button>
       </form>
@@ -208,20 +245,26 @@
       <!-- Register Form -->
       <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama Lengkap</label>
-          <input type="text" id="reg-fullname" required placeholder="Dimas Raharjo" class="w-full px-3.5 py-2 fifa-input text-sm" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama
+            Lengkap</label>
+          <input type="text" id="reg-fullname" required placeholder="Dimas Raharjo"
+            class="w-full px-3.5 py-2 fifa-input text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Email</label>
-          <input type="email" id="reg-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2 fifa-input text-sm" />
+          <input type="email" id="reg-email" required placeholder="nama@email.com"
+            class="w-full px-3.5 py-2 fifa-input text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Password (Minimal 8 Karakter)</label>
-          <input type="password" id="reg-password" required minlength="8" placeholder="••••••••" class="w-full px-3.5 py-2 fifa-input text-sm" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Password
+            (Minimal 8 Karakter)</label>
+          <input type="password" id="reg-password" required minlength="8" placeholder="••••••••"
+            class="w-full px-3.5 py-2 fifa-input text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi Bermain</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi
+              Bermain</label>
             <select id="reg-position" class="w-full px-3 py-2 fifa-input text-xs">
               <option value="Striker">Striker</option>
               <option value="Winger">Winger</option>
@@ -231,62 +274,68 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Negara</label>
+            <label
+              class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Negara</label>
             <input type="text" id="reg-country" value="Indonesia" class="w-full px-3 py-2 fifa-input text-xs" />
           </div>
         </div>
-        <button type="submit" id="btn-reg-submit" class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition uppercase shadow-[0_0_20px_rgba(229,169,60,0.4)] font-bold mt-3">
+        <button type="submit" id="btn-reg-submit"
+          class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition uppercase shadow-[0_0_20px_rgba(229,169,60,0.4)] font-bold mt-3">
           BUAT AKUN BARU
         </button>
       </form>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- VIEW 1: HOME (BENTO GRID MODULAR KHAS FIFA 17)                          -->
-    <!-- ======================================================================= -->
+    <!-- VIEW 1: HOME -->
     <section id="view-home" class="hidden space-y-6">
-      
+
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
 
-        <!-- TILE 1: MATCH STORY AI (col-span-7) -->
-        <div class="xl:col-span-7 fifa-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+        <!-- TILE 1: MATCH STORY (col-span-7) -->
+        <div
+          class="xl:col-span-7 fifa-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
           <div>
-            <!-- Banner Bar -->
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <span class="bg-primary text-slate-950 font-bold text-[10px] px-2.5 py-0.5 tracking-widest uppercase transform -skew-x-12">
+                <span
+                  class="bg-primary text-slate-950 font-bold text-[10px] px-2.5 py-0.5 tracking-widest uppercase transform -skew-x-12">
                   LAST MATCHDAY
                 </span>
-                <span class="bg-surface-container-highest text-tertiary font-bold text-[10px] px-2 py-0.5 uppercase tracking-wider">
-                  AI NARRATIVE
+                <span
+                  class="bg-surface-container-highest text-tertiary font-bold text-[10px] px-2 py-0.5 uppercase tracking-wider">
+                  MATCH NARRATIVE
                 </span>
               </div>
               <span id="home-match-date" class="text-xs font-semibold text-on-surface-variant">Belum ada laga</span>
             </div>
 
-            <!-- Title -->
             <h1 class="font-headline text-4xl sm:text-5xl text-white tracking-wide uppercase italic mb-4">
-              MATCH STORY <span class="text-primary not-italic">AI</span>
+              MATCH <span class="text-primary not-italic">STORY</span>
             </h1>
 
             <!-- FIFA Broadcast Clash Scorecard -->
-            <div class="bg-surface-container-lowest/90 p-5 rounded-xl border border-white/5 mb-5 flex items-center justify-between gap-4">
+            <div
+              class="bg-surface-container-lowest/90 p-5 rounded-xl border border-white/5 mb-5 flex items-center justify-between gap-4">
               <div class="flex-1 min-w-0">
                 <span class="text-[10px] uppercase tracking-widest text-secondary font-bold">TIM ANDA</span>
-                <h3 id="home-team-name" class="font-headline text-3xl uppercase text-white truncate leading-none mt-1">TIM ANDA</h3>
+                <h3 id="home-team-name" class="font-headline text-3xl uppercase text-white truncate leading-none mt-1">
+                  TIM ANDA</h3>
               </div>
               <div class="flex flex-col items-center">
-
                 <div class="bg-surface-container-high px-5 py-2 shadow-inner border border-white/5">
-                  <span id="home-score-display" class="font-headline text-4xl tracking-widest text-primary font-bold">0 : 0</span>
+                  <span id="home-score-display" class="font-headline text-4xl tracking-widest text-primary font-bold">0
+                    : 0</span>
                 </div>
-                <span class="mt-1 bg-secondary/15 text-secondary text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+                <span
+                  class="mt-1 bg-secondary/15 text-secondary text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
                   FT (90')
                 </span>
               </div>
               <div class="flex-1 min-w-0 text-right">
                 <span class="text-[10px] uppercase tracking-widest text-on-surface-variant/70 font-bold">LAWAN</span>
-                <h3 id="home-opponent-name" class="font-headline text-3xl uppercase text-on-surface-variant truncate leading-none mt-1">BELUM ADA</h3>
+                <h3 id="home-opponent-name"
+                  class="font-headline text-3xl uppercase text-on-surface-variant truncate leading-none mt-1">BELUM ADA
+                </h3>
               </div>
             </div>
 
@@ -315,63 +364,95 @@
             </div>
           </div>
 
-          <!-- Tone Selector & Action Button -->
+          <!-- Tone & Language Selector & Action Button -->
           <div class="pt-4 border-t border-white/10 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">PILIH GAYA NARASI:</span>
-              <div class="flex gap-1" id="tone-selector">
-                <button onclick="setTone('Dramatis')" id="btn-tone-dramatis" class="tone-btn font-headline text-base tracking-wider px-3.5 py-1 transition bg-primary-container text-slate-950 font-bold">
-                  DRAMATIS
-                </button>
-                <button onclick="setTone('Formal')" id="btn-tone-formal" class="tone-btn font-headline text-base tracking-wider px-3.5 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5">
-                  FORMAL
-                </button>
-                <button onclick="setTone('Santai')" id="btn-tone-santai" class="tone-btn font-headline text-base tracking-wider px-3.5 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5">
-                  SANTAI
-                </button>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">GAYA NARASI:</span>
+                <div class="flex gap-1" id="tone-selector">
+                  <button onclick="setTone('Dramatis')" id="btn-tone-dramatis"
+                    class="tone-btn font-headline text-base tracking-wider px-3 py-1 transition bg-primary-container text-slate-950 font-bold">
+                    DRAMATIS
+                  </button>
+                  <button onclick="setTone('Formal')" id="btn-tone-formal"
+                    class="tone-btn font-headline text-base tracking-wider px-3 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5">
+                    FORMAL
+                  </button>
+                  <button onclick="setTone('Santai')" id="btn-tone-santai"
+                    class="tone-btn font-headline text-base tracking-wider px-3 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5">
+                    SANTAI
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">BAHASA:</span>
+                <div class="flex gap-1" id="lang-selector">
+                  <button onclick="setLanguage('Indonesia')" id="btn-lang-indonesia"
+                    class="lang-btn font-headline text-base tracking-wider px-3 py-1 transition bg-secondary text-slate-950 font-bold">
+                    INDONESIA
+                  </button>
+                  <button onclick="setLanguage('English')" id="btn-lang-english"
+                    class="lang-btn font-headline text-base tracking-wider px-3 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5">
+                    ENGLISH
+                  </button>
+                </div>
               </div>
             </div>
 
-            <button onclick="generateStoryFromHome()" id="btn-home-generate" class="w-full py-3.5 bg-primary-container hover:bg-primary text-slate-950 font-headline text-2xl tracking-wider transition shadow-[0_0_20px_rgba(229,169,60,0.4)] flex items-center justify-center gap-2 font-bold uppercase">
-              <span class="material-symbols-outlined text-[24px]">auto_awesome</span>
-              <span>GENERATE AI NARRATIVE</span>
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="generateStoryFromHome()" id="btn-home-generate"
+                class="w-full py-3.5 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition shadow-[0_0_20px_rgba(229,169,60,0.4)] flex items-center justify-center gap-2 font-bold uppercase">
+                <span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+                <span>GENERATE MATCH STORY</span>
+              </button>
+              <button onclick="openSeasonReviewModal()" id="btn-home-season"
+                class="w-full py-3.5 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-xl tracking-wider transition shadow-[0_0_20px_rgba(78,222,163,0.3)] flex items-center justify-center gap-2 font-bold uppercase">
+                <span class="material-symbols-outlined text-[22px]">emoji_events</span>
+                <span>GENERATE SEASON REVIEW</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- TILE 2: FUT PROFILE CARD (col-span-5) -->
-        <div class="xl:col-span-5 fifa-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
+        <div
+          class="xl:col-span-5 fifa-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class="text-secondary font-headline text-lg tracking-wider uppercase flex items-center gap-1.5">
                 <span class="w-2 h-2 bg-secondary transform -skew-x-12 inline-block"></span> FUT PROFILE CARD
               </span>
-              <span class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider border border-primary/20">
+              <span
+                class="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider border border-primary/20">
                 ATHLETIC SPECIAL
               </span>
             </div>
 
             <!-- Kartu FUT Emas -->
-            <div class="bg-gradient-to-b from-[#3a2f18] via-surface-container-lowest to-surface-container p-5 rounded-2xl border-2 border-primary/40 shadow-[0_0_25px_rgba(229,169,60,0.25)] relative overflow-hidden mb-5">
+            <div
+              class="bg-gradient-to-b from-[#3a2f18] via-surface-container-lowest to-surface-container p-5 rounded-2xl border-2 border-primary/40 shadow-[0_0_25px_rgba(229,169,60,0.25)] relative overflow-hidden mb-5">
               <div class="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <div class="font-headline text-5xl text-primary font-bold leading-none" id="fut-rating">88</div>
-                  <div class="font-headline text-2xl text-white leading-none uppercase mt-1" id="home-player-position">ST</div>
-                  <div class="text-[10px] font-bold text-on-surface-variant uppercase mt-1 tracking-wider" id="home-player-country">INDONESIA</div>
+                  <div class="font-headline text-2xl text-white leading-none uppercase mt-1" id="home-player-position">
+                    ST</div>
+                  <div class="text-[10px] font-bold text-on-surface-variant uppercase mt-1 tracking-wider"
+                    id="home-player-country">INDONESIA</div>
                 </div>
-                <div class="w-20 h-20 rounded-xl bg-surface-container-high border border-primary/30 flex items-center justify-center font-headline text-4xl text-primary font-bold shadow-inner" id="home-player-avatar">
+                <div
+                  class="w-20 h-20 rounded-xl bg-surface-container-high border border-primary/30 flex items-center justify-center font-headline text-4xl text-primary font-bold shadow-inner"
+                  id="home-player-avatar">
                   U
                 </div>
               </div>
 
-              <!-- Nama Pemain -->
               <div class="text-center py-2 border-t border-b border-primary/20 mb-4">
-                <h2 class="font-headline text-3xl tracking-widest text-primary uppercase font-bold truncate" id="home-player-name">
+                <h2 class="font-headline text-3xl tracking-widest text-primary uppercase font-bold truncate"
+                  id="home-player-name">
                   NAMA PEMAIN
                 </h2>
               </div>
 
-              <!-- Statistik Kunci -->
               <div class="grid grid-cols-2 gap-2 text-xs font-bold text-center">
                 <div class="bg-black/40 p-2 rounded border border-white/5">
                   <span class="text-on-surface-variant block text-[10px]">TOTAL PERTANDINGAN</span>
@@ -384,9 +465,9 @@
               </div>
             </div>
 
-            <!-- Metrik Kustom Personal -->
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant block mb-2">METRIK KUSTOM AKTIF:</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant block mb-2">METRIK
+                KUSTOM AKTIF:</span>
               <div id="home-metrics-chips" class="flex flex-wrap gap-2">
                 <span class="text-xs text-on-surface-variant/60 italic">Belum ada metrik kustom.</span>
               </div>
@@ -394,7 +475,8 @@
           </div>
 
           <div class="pt-4 border-t border-white/10">
-            <button onclick="switchTab('profile')" class="w-full py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-white font-headline text-base tracking-wider uppercase transition border border-white/5 flex items-center justify-center gap-2">
+            <button onclick="switchTab('profile')"
+              class="w-full py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-white font-headline text-base tracking-wider uppercase transition border border-white/5 flex items-center justify-center gap-2">
               <span>LIHAT RINCIAN PROFIL LENGKAP</span>
               <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </button>
@@ -405,26 +487,29 @@
 
       <!-- TILE ROW 2: RECORD MATCH & THE JOURNEY -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        
-        <!-- TILE: RECORD MATCH (col-span-5) -->
-        <div onclick="switchTab('custom-player')" class="md:col-span-5 fifa-card rounded-2xl p-6 border border-white/10 hover:border-secondary cursor-pointer transition flex flex-col justify-between group">
+
+        <div onclick="switchTab('custom-player')"
+          class="md:col-span-5 fifa-card rounded-2xl p-6 border border-white/10 hover:border-secondary cursor-pointer transition flex flex-col justify-between group">
           <div>
-            <span class="bg-secondary/20 text-secondary text-[10px] font-bold px-2 py-0.5 tracking-wider uppercase inline-block mb-2">
+            <span
+              class="bg-secondary/20 text-secondary text-[10px] font-bold px-2 py-0.5 tracking-wider uppercase inline-block mb-2">
               LOGGING ENGINE
             </span>
             <h4 class="font-headline text-3xl text-white tracking-wide group-hover:text-secondary transition uppercase">
               RECORD MATCH
             </h4>
-            <p class="text-xs text-on-surface-variant mt-1">Catat data pertandingan, skor, gol, kartu, dan statistik kustom.</p>
+            <p class="text-xs text-on-surface-variant mt-1">Catat data pertandingan, skor, gol, kartu, dan statistik
+              kustom.</p>
           </div>
           <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
             <span class="text-xs font-bold text-secondary uppercase tracking-wider">MULAI CATAT BARU</span>
-            <span class="material-symbols-outlined text-secondary group-hover:translate-x-1 transition text-[20px]">arrow_forward</span>
+            <span
+              class="material-symbols-outlined text-secondary group-hover:translate-x-1 transition text-[20px]">arrow_forward</span>
           </div>
         </div>
 
-        <!-- TILE: THE JOURNEY (col-span-7) -->
-        <div onclick="switchTab('story-vault')" class="md:col-span-7 fifa-card rounded-2xl p-6 border border-white/10 hover:border-primary cursor-pointer transition flex flex-col justify-between group">
+        <div onclick="switchTab('story-vault')"
+          class="md:col-span-7 fifa-card rounded-2xl p-6 border border-white/10 hover:border-primary cursor-pointer transition flex flex-col justify-between group">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-primary font-headline text-lg tracking-wider uppercase flex items-center gap-1.5">
@@ -435,11 +520,13 @@
             <h4 class="font-headline text-3xl text-white tracking-wide group-hover:text-primary transition uppercase">
               STORY VAULT
             </h4>
-            <p class="text-xs text-on-surface-variant mt-1">Buka kembali seluruh kisah perjalanan sepakbola yang telah disusun oleh AI.</p>
+            <p class="text-xs text-on-surface-variant mt-1">Buka kembali seluruh kisah perjalanan dan catatan
+              pertandingan sepakbola Anda.</p>
           </div>
           <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
             <span class="text-xs font-bold text-primary uppercase tracking-wider">JELAJAHI ARSIP CERITA LENGKAP</span>
-            <span class="material-symbols-outlined text-primary group-hover:translate-x-1 transition text-[20px]">arrow_forward</span>
+            <span
+              class="material-symbols-outlined text-primary group-hover:translate-x-1 transition text-[20px]">arrow_forward</span>
           </div>
         </div>
 
@@ -447,95 +534,137 @@
 
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- VIEW 2: CUSTOM PLAYER (MODE 2 LENGKAP)                                  -->
-    <!-- ======================================================================= -->
+    <!-- VIEW 2: CUSTOM PLAYER (MODE 2 LENGKAP) -->
     <section id="view-custom-player" class="hidden space-y-6">
-      
-      <div class="flex items-center justify-between">
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="font-headline text-4xl tracking-wider text-white uppercase">MODE 2: CUSTOM PLAYER</h2>
-          <p class="text-xs text-on-surface-variant">Dokumentasikan Karir Sepakbola Amatir Anda dengan Data Statistik Nyata</p>
+          <h2 class="font-headline text-4xl tracking-wider text-white uppercase">DATA PERTANDINGAN</h2>
+          <p class="text-xs text-on-surface-variant">Dokumentasikan Karir Sepakbola Amatir Anda dengan Data Statistik
+            Nyata</p>
         </div>
+        <button onclick="openSeasonReviewModal()"
+          class="px-5 py-2.5 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-lg tracking-wider uppercase font-bold transition shadow-[0_0_20px_rgba(78,222,163,0.3)] flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">emoji_events</span>
+          <span>GENERATE SEASON REVIEW</span>
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Form Input Pertandingan - col-span-8 -->
+        <!-- Form Input / Edit Pertandingan - col-span-8 -->
         <div class="lg:col-span-8 fifa-card rounded-2xl p-6 sm:p-7 border border-white/10">
-          <h3 class="font-headline text-3xl text-primary tracking-wider mb-4 uppercase">
-            CATAT PERTANDINGAN BARU
-          </h3>
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="form-match-title" class="font-headline text-3xl text-primary tracking-wider uppercase">
+              CATAT PERTANDINGAN BARU
+            </h3>
+            <button type="button" id="btn-cancel-edit" onclick="cancelEditMatch()"
+              class="hidden px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold uppercase tracking-wider hover:bg-rose-500/30 transition">
+              BATAL UBAH
+            </button>
+          </div>
 
-          <form id="form-add-match" onsubmit="handleAddMatch(event)" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <form id="form-add-match" onsubmit="handleSaveMatch(event)" class="space-y-4">
+            <input type="hidden" id="match-edit-id" value="" />
+            <!-- Baris Tanggal, Waktu, Tim, dan Lawan -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Tanggal</label>
-                <input type="date" id="match-date" required class="w-full px-3.5 py-2.5 fifa-input text-sm" />
+                <label
+                  class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Tanggal</label>
+                <input type="date" id="match-date" required class="w-full px-3 py-2 fifa-input text-xs" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-secondary mb-1">Nama Tim Anda</label>
-                <input type="text" id="match-team-name" required placeholder="Contoh: Garuda FC" value="Garuda FC" class="w-full px-3.5 py-2.5 fifa-input text-sm font-semibold" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-tertiary mb-1">Waktu
+                  Kick-off</label>
+                <input type="time" id="match-time" value="15:30" required
+                  class="w-full px-3 py-2 fifa-input text-xs font-semibold text-tertiary" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama Lawan</label>
-                <input type="text" id="match-opponent" required placeholder="Contoh: Elang FC" class="w-full px-3.5 py-2.5 fifa-input text-sm" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-secondary mb-1">Nama Tim
+                  Anda</label>
+                <input type="text" id="match-team-name" required placeholder="Contoh: Garuda FC" value="Garuda FC"
+                  class="w-full px-3 py-2 fifa-input text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama
+                  Lawan</label>
+                <input type="text" id="match-opponent" required placeholder="Contoh: Elang FC"
+                  class="w-full px-3 py-2 fifa-input text-xs" />
               </div>
             </div>
-
 
             <!-- Skor & Posisi -->
             <div class="grid grid-cols-3 gap-3">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Skor Tim Anda</label>
-                <input type="number" id="match-score-home" min="0" value="0" required class="w-full px-3 py-2 fifa-input text-sm text-center font-bold font-headline text-lg" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Skor
+                  Tim Anda</label>
+                <input type="number" id="match-score-home" min="0" value="0" required
+                  class="w-full px-3 py-2 fifa-input text-sm text-center font-bold font-headline text-lg" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Skor Lawan</label>
-                <input type="number" id="match-score-away" min="0" value="0" required class="w-full px-3 py-2 fifa-input text-sm text-center font-bold font-headline text-lg" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Skor
+                  Lawan</label>
+                <input type="number" id="match-score-away" min="0" value="0" required
+                  class="w-full px-3 py-2 fifa-input text-sm text-center font-bold font-headline text-lg" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi Main</label>
-                <input type="text" id="match-position" value="Striker" required class="w-full px-3 py-2 fifa-input text-sm" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi
+                  Main</label>
+                <input type="text" id="match-position" value="Striker" required
+                  class="w-full px-3 py-2 fifa-input text-sm" />
               </div>
             </div>
 
             <!-- Statistik Pemain -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Menit Main</label>
-                <input type="number" id="match-minutes" min="1" max="120" value="90" required class="w-full px-3 py-2 fifa-input text-sm" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Menit
+                  Main</label>
+                <input type="number" id="match-minutes" min="1" max="120" value="90" required
+                  class="w-full px-3 py-2 fifa-input text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Gol Dicetak</label>
-                <input type="number" id="match-goals" min="0" value="0" required class="w-full px-3 py-2 fifa-input text-sm text-secondary font-bold" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Gol
+                  Dicetak</label>
+                <input type="number" id="match-goals" min="0" value="0" required
+                  class="w-full px-3 py-2 fifa-input text-sm text-secondary font-bold" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Assist</label>
-                <input type="number" id="match-assists" min="0" value="0" required class="w-full px-3 py-2 fifa-input text-sm text-tertiary font-bold" />
+                <label
+                  class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Assist</label>
+                <input type="number" id="match-assists" min="0" value="0" required
+                  class="w-full px-3 py-2 fifa-input text-sm text-tertiary font-bold" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Kartu Kuning / Merah</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Kartu
+                  Kuning / Merah</label>
                 <div class="grid grid-cols-2 gap-1">
-                  <input type="number" id="match-yellow" min="0" max="2" value="0" title="Kuning" class="w-full px-2 py-2 fifa-input text-xs text-center text-amber-300" />
-                  <input type="number" id="match-red" min="0" max="1" value="0" title="Merah" class="w-full px-2 py-2 fifa-input text-xs text-center text-rose-400" />
+                  <input type="number" id="match-yellow" min="0" max="2" value="0" title="Kuning"
+                    class="w-full px-2 py-2 fifa-input text-xs text-center text-amber-300" />
+                  <input type="number" id="match-red" min="0" max="1" value="0" title="Merah"
+                    class="w-full px-2 py-2 fifa-input text-xs text-center text-rose-400" />
                 </div>
               </div>
             </div>
 
             <!-- Metrik Kustom Dinamis -->
             <div id="dynamic-metrics-container" class="pt-2 border-t border-white/5 space-y-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant block">Metrik Kustom untuk Pertandingan Ini:</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant block">Metrik Kustom untuk
+                Pertandingan Ini:</span>
               <div id="dynamic-metrics-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
 
             <!-- Momen Berkesan -->
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Momen Berkesan Pertandingan</label>
-              <textarea id="match-moment" rows="2" placeholder="Ceritakan momen penting yang membakar semangat di lapangan..." class="w-full px-3.5 py-2.5 fifa-input text-sm"></textarea>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Momen
+                Berkesan Pertandingan</label>
+              <textarea id="match-moment" rows="2"
+                placeholder="Ceritakan momen penting yang membakar semangat di lapangan..."
+                class="w-full px-3.5 py-2.5 fifa-input text-sm"></textarea>
             </div>
 
-            <button type="submit" id="btn-submit-match" class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider uppercase transition font-bold shadow-[0_0_20px_rgba(229,169,60,0.3)]">
+            <button type="submit" id="btn-submit-match"
+              class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider uppercase transition font-bold shadow-[0_0_20px_rgba(229,169,60,0.3)]">
               SIMPAN DATA PERTANDINGAN
             </button>
           </form>
@@ -545,36 +674,90 @@
         <div class="lg:col-span-4 fifa-card rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
           <div>
             <h3 class="font-headline text-3xl text-secondary tracking-wider mb-2 uppercase">METRIK KUSTOM</h3>
-            <p class="text-xs text-on-surface-variant mb-4">Definisikan statistik unik Anda sendiri. Kolom otomatis muncul di form pertandingan.</p>
+            <p class="text-xs text-on-surface-variant mb-4">Definisikan statistik unik Anda sendiri. Menghapus metrik
+              hanya menyembunyikannya dari form baru tanpa menghapus histori laga lama.</p>
 
             <!-- Form Tambah Metrik Baru -->
-            <form id="form-add-metric" onsubmit="handleAddMetric(event)" class="space-y-3 mb-5 p-3.5 bg-surface-container-lowest rounded-xl border border-white/5">
+            <form id="form-add-metric" onsubmit="handleAddMetric(event)"
+              class="space-y-3 mb-5 p-3.5 bg-surface-container-lowest rounded-xl border border-white/5">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama Metrik</label>
-                <input type="text" id="metric-name" required placeholder="Contoh: Sprint Cepat" class="w-full px-3 py-1.5 fifa-input text-xs" />
+                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama
+                  Metrik</label>
+                <input type="text" id="metric-name" required placeholder="Contoh: Sprint Cepat"
+                  class="w-full px-3 py-1.5 fifa-input text-xs" />
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Satuan</label>
-                <input type="text" id="metric-unit" required placeholder="kali / % / meter" value="kali" class="w-full px-3 py-1.5 fifa-input text-xs" />
+                <label
+                  class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Satuan</label>
+                <input type="text" id="metric-unit" required placeholder="kali / % / meter" value="kali"
+                  class="w-full px-3 py-1.5 fifa-input text-xs" />
               </div>
-              <button type="submit" class="w-full py-2 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-base tracking-wider uppercase font-bold transition">
+              <button type="submit"
+                class="w-full py-2 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-base tracking-wider uppercase font-bold transition">
                 + TAMBAH METRIK
               </button>
             </form>
 
-            <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant block mb-2">Daftar Metrik Anda:</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant block mb-2">Daftar Metrik
+              Aktif:</span>
             <div id="metrics-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
       </div>
 
-      <!-- Tabel Riwayat Pertandingan -->
+      <!-- Tabel Riwayat Pertandingan beserta Filter Lawan & Periode (SRS UC-015) -->
       <div class="fifa-card rounded-2xl p-6 border border-white/10">
-        <h3 class="font-headline text-3xl text-white tracking-wider mb-3 uppercase">RIWAYAT PERTANDINGAN SAYA</h3>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+          <div>
+            <h3 class="font-headline text-3xl text-white tracking-wider uppercase">RIWAYAT PERTANDINGAN SAYA</h3>
+            <span class="text-[11px] text-on-surface-variant">Filter daftar pertandingan berdasarkan nama lawan atau
+              periode bulan, atau langsung buat cerita pertandingan.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">GAYA:</span>
+              <select id="cp-tone-select" onchange="setTone(this.value)"
+                class="px-2.5 py-1 fifa-input text-xs font-bold uppercase">
+                <option value="Dramatis">Dramatis</option>
+                <option value="Formal">Formal</option>
+                <option value="Santai">Santai</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">BAHASA:</span>
+              <select id="cp-lang-select" onchange="setLanguage(this.value)"
+                class="px-2.5 py-1 fifa-input text-xs font-bold uppercase">
+                <option value="Indonesia">Indonesia</option>
+                <option value="English">English</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar Filter Pertandingan (Lawan & Periode Bulan) -->
+        <div
+          class="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-xl bg-surface-container-lowest/80 border border-white/5">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="material-symbols-outlined text-on-surface-variant text-[18px]">search</span>
+            <input type="text" id="filter-match-opponent" oninput="applyMatchFilters()"
+              placeholder="Cari berdasarkan nama lawan..." class="w-full px-3 py-1.5 fifa-input text-xs" />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">PERIODE:</span>
+            <input type="month" id="filter-match-period" onchange="applyMatchFilters()"
+              class="px-3 py-1.5 fifa-input text-xs" />
+          </div>
+          <button onclick="resetMatchFilters()"
+            class="px-3 py-1.5 bg-surface-container-high hover:bg-surface-container-highest text-xs font-bold uppercase tracking-wider text-on-surface-variant hover:text-white transition border border-white/10">
+            RESET FILTER
+          </button>
+        </div>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs text-on-surface">
-            <thead class="bg-surface-container-lowest text-on-surface-variant uppercase text-[10px] tracking-wider border-b border-white/10 font-bold">
+            <thead
+              class="bg-surface-container-lowest text-on-surface-variant uppercase text-[10px] tracking-wider border-b border-white/10 font-bold">
               <tr>
                 <th class="py-3 px-3">Tanggal</th>
                 <th class="py-3 px-3">Lawan</th>
@@ -582,7 +765,7 @@
                 <th class="py-3 px-3 text-center">Menit</th>
                 <th class="py-3 px-3 text-center">Gol</th>
                 <th class="py-3 px-3 text-center">Assist</th>
-                <th class="py-3 px-3">Momen Berkesan</th>
+                <th class="py-3 px-3">Momen & Metrik Kustom</th>
                 <th class="py-3 px-3 text-right">Aksi</th>
               </tr>
             </thead>
@@ -593,51 +776,152 @@
 
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- VIEW 3: STORY VAULT (ARSIP CERITA AI)                                   -->
-    <!-- ======================================================================= -->
+    <!-- VIEW 3: STORY VAULT (ARSIP CERITA) -->
     <section id="view-story-vault" class="hidden space-y-6">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-headline text-4xl tracking-wider text-white uppercase">THE JOURNEY: STORY VAULT</h2>
-          <p class="text-xs text-on-surface-variant">Galeri Arsip Narasi Perjalanan Karir Sepakbola yang Ditulis oleh AI</p>
+          <p class="text-xs text-on-surface-variant">Galeri Arsip Narasi Perjalanan Karir Sepakbola & Season Review Anda
+          </p>
         </div>
-        <button onclick="showRoadmapModal('Fitur Ekspor PDF Profesional (Khusus Tier Premium & Tim)')" class="px-4 py-2 bg-primary/10 border border-primary/30 text-primary font-headline text-base tracking-wider uppercase hover:bg-primary/20 transition flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[18px]">download</span>
-          <span>EKSPOR PDF (PREMIUM)</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Filter Jenis Story (SRS UC-022 Alt Flow 4.1a) -->
+          <div class="flex bg-surface-container-lowest p-1 rounded border border-white/10">
+            <button onclick="filterStoriesByType('ALL')" id="btn-story-filter-all"
+              class="story-filter-btn px-3 py-1 font-headline text-sm tracking-wider uppercase bg-primary-container text-slate-950 font-bold transition">
+              SEMUA
+            </button>
+            <button onclick="filterStoriesByType('Match Story')" id="btn-story-filter-match"
+              class="story-filter-btn px-3 py-1 font-headline text-sm tracking-wider uppercase text-on-surface-variant hover:text-white transition">
+              MATCH STORY
+            </button>
+            <button onclick="filterStoriesByType('Season Review')" id="btn-story-filter-season"
+              class="story-filter-btn px-3 py-1 font-headline text-sm tracking-wider uppercase text-on-surface-variant hover:text-white transition">
+              SEASON REVIEW
+            </button>
+          </div>
+          <button onclick="openSeasonReviewModal()"
+            class="px-4 py-2 bg-secondary text-slate-950 font-headline text-base tracking-wider uppercase font-bold hover:bg-secondary-container transition flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">emoji_events</span>
+            <span>GENERATE SEASON REVIEW</span>
+          </button>
+          <button onclick="exportLatestStoryPdf()"
+            class="px-4 py-2 bg-primary/10 border border-primary/30 text-primary font-headline text-base tracking-wider uppercase hover:bg-primary/20 transition flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+            <span>EKSPOR STORY KE PDF</span>
+          </button>
+        </div>
       </div>
 
       <div id="stories-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- VIEW 4: PROFIL SAYA                                                     -->
-    <!-- ======================================================================= -->
-    <section id="view-profile" class="hidden max-w-2xl mx-auto w-full fifa-card rounded-2xl p-7 border border-white/10 space-y-6">
+    <!-- VIEW 4: PROFIL SAYA (Tampilan Info Profil Ala Instagram) -->
+    <section id="view-profile"
+      class="hidden max-w-2xl mx-auto w-full fifa-card rounded-2xl p-7 sm:p-8 border border-white/10 space-y-6">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div>
-          <h2 class="font-headline text-4xl tracking-wider text-white uppercase">PROFIL PEMAIN SAYA</h2>
+          <h2 class="font-headline text-4xl tracking-wider text-white uppercase">PROFIL PEMAIN</h2>
           <p class="text-xs text-on-surface-variant">Informasi Akun dan Karir Sepakbola Anda</p>
         </div>
-        <span class="px-3 py-1 bg-primary/20 text-primary border border-primary/40 font-headline text-base tracking-wider uppercase font-bold" id="prof-tier-badge">
+        <span
+          class="px-3 py-1 bg-primary/20 text-primary border border-primary/40 font-headline text-base tracking-wider uppercase font-bold"
+          id="prof-tier-badge">
           FREE TIER
         </span>
       </div>
 
-      <form id="form-edit-profile" onsubmit="handleUpdateProfile(event)" class="space-y-4">
+      <!-- Kartu Profil Publik Read-Only -->
+      <div
+        class="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-6 rounded-2xl bg-surface-container-lowest border border-white/5">
+        <div id="prof-display-avatar"
+          class="w-24 h-24 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center font-headline text-5xl text-primary overflow-hidden shrink-0 shadow-lg">
+          U
+        </div>
+        <div class="flex-1 text-center sm:text-left space-y-3">
+          <div>
+            <h3 id="prof-display-fullname" class="font-headline text-3xl text-white tracking-wide uppercase font-bold">
+              NAMA LENGKAP</h3>
+            <p id="prof-display-email" class="text-xs text-on-surface-variant font-mono">email@example.com</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+            <span id="prof-display-position"
+              class="px-3 py-1 bg-surface-container-high border border-white/10 text-secondary text-xs font-bold uppercase rounded-md tracking-wider">
+              Striker
+            </span>
+            <span id="prof-display-country"
+              class="px-3 py-1 bg-surface-container-high border border-white/10 text-tertiary text-xs font-bold uppercase rounded-md tracking-wider">
+              Indonesia
+            </span>
+          </div>
+
+          <div class="pt-2 border-t border-white/5">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">BIODATA /
+              DESKRIPSI SINGKAT:</span>
+            <p id="prof-display-bio"
+              class="text-xs text-on-surface leading-relaxed italic bg-black/20 p-3 rounded-lg border border-white/5">
+              Belum ada bio singkat.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Masuk ke Halaman Edit Profil Khusus -->
+      <div class="pt-2">
+        <button type="button" onclick="openEditProfileView()"
+          class="w-full py-3 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-xl tracking-wider transition uppercase font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(78,222,163,0.3)]">
+          <span class="material-symbols-outlined text-[22px]">manage_accounts</span>
+          <span>EDIT PROFIL SAYA</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 5: HALAMAN KHUSUS FORM UBAH PROFIL (Mirip Edit Profile Instagram) -->
+    <section id="view-edit-profile"
+      class="hidden max-w-2xl mx-auto w-full fifa-card rounded-2xl p-7 sm:p-8 border border-secondary/40 space-y-6">
+      <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama Lengkap</label>
+          <h2 class="font-headline text-4xl tracking-wider text-secondary uppercase">UBAH PROFIL PEMAIN</h2>
+          <p class="text-xs text-on-surface-variant">Perbarui data profil personal dan foto akun Anda</p>
+        </div>
+        <button type="button" onclick="cancelEditProfile()"
+          class="px-3 py-1 bg-surface-container-high hover:bg-surface-container-highest text-white text-xs font-bold uppercase tracking-wider rounded border border-white/10">
+          KEMBALI
+        </button>
+      </div>
+
+      <form id="form-edit-profile" onsubmit="handleUpdateProfile(event)" class="space-y-4">
+        <div class="flex items-center gap-5 p-4 rounded-xl bg-surface-container-lowest border border-white/10">
+          <div id="prof-avatar-box"
+            class="w-20 h-20 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center font-headline text-4xl text-primary overflow-hidden shrink-0">
+            U
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-white">Ganti Foto Profil</label>
+            <p class="text-[11px] text-on-surface-variant">Format JPG/PNG (Maksimal 2MB). Jika dikosongkan, avatar
+              inisial nama tetap digunakan.</p>
+            <input type="file" id="prof-photo-input" accept="image/*" onchange="handleProfilePhotoSelect(event)"
+              class="block w-full text-xs text-on-surface-variant file:mr-3 file:py-1.5 file:px-3 file:border file:border-primary/40 file:text-xs file:font-bold file:uppercase file:bg-primary/15 file:text-primary hover:file:bg-primary/25 cursor-pointer" />
+            <input type="hidden" id="prof-photo-data" value="" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama
+            Lengkap</label>
           <input type="text" id="prof-fullname" required class="w-full px-3.5 py-2.5 fifa-input text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Email Terdaftar (Tidak dapat diubah)</label>
-          <input type="email" id="prof-email" disabled class="w-full px-3.5 py-2.5 fifa-input text-sm text-slate-500 opacity-60 cursor-not-allowed" />
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Email
+            Terdaftar (Permanen)</label>
+          <input type="email" id="prof-email" disabled
+            class="w-full px-3.5 py-2.5 fifa-input text-sm text-slate-500 opacity-60 cursor-not-allowed" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi Bermain</label>
-            <select id="prof-position" class="w-full px-3 py-2.5 fifa-input text-sm">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Posisi
+              Bermain</label>
+            <select id="prof-position" class="w-full px-3 py-2.5 fifa-input text-sm font-semibold">
               <option value="Striker">Striker</option>
               <option value="Winger">Winger</option>
               <option value="Midfielder">Midfielder</option>
@@ -646,35 +930,387 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Negara</label>
+            <label
+              class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Negara</label>
             <input type="text" id="prof-country" class="w-full px-3 py-2.5 fifa-input text-sm" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Bio Singkat</label>
-          <textarea id="prof-bio" rows="3" class="w-full px-3.5 py-2.5 fifa-input text-sm"></textarea>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Bio
+            Singkat</label>
+          <textarea id="prof-bio" rows="3" placeholder="Tuliskan bio atau cerita perjalanan sepakbola Anda..."
+            class="w-full px-3.5 py-2.5 fifa-input text-sm"></textarea>
         </div>
 
-        <button type="submit" class="w-full py-3 bg-primary-container hover:bg-primary text-slate-950 font-headline text-xl tracking-wider transition uppercase font-bold shadow-[0_0_20px_rgba(229,169,60,0.3)]">
-          SIMPAN PERUBAHAN PROFIL
-        </button>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="cancelEditProfile()"
+            class="px-5 py-2.5 bg-surface-container-high hover:bg-surface-container-highest text-white text-xs font-bold uppercase tracking-wider rounded">
+            BATAL
+          </button>
+          <button type="submit" id="btn-save-profile"
+            class="px-6 py-2.5 bg-primary-container hover:bg-primary text-slate-950 font-headline text-lg tracking-wider transition uppercase font-bold shadow-[0_0_20px_rgba(229,169,60,0.3)]">
+            SIMPAN PERUBAHAN
+          </button>
+        </div>
       </form>
     </section>
 
+    <!-- VIEW ADMIN & MONITORING (UC-026 & UC-027, Modul 6.0, FR-022, NFR-004, NFR-013) -->
+    <section id="view-admin" class="hidden w-full space-y-6">
+
+      <!-- Header Admin Dashboard -->
+      <div
+        class="fifa-card rounded-2xl p-6 sm:p-8 border border-rose-500/30 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-1 z-10">
+          <div class="flex items-center gap-2">
+            <span
+              class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+              PANEL ADMINISTRATOR
+            </span>
+            <span class="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> AKSES RESMI
+            </span>
+          </div>
+          <h1 class="font-headline text-4xl sm:text-5xl tracking-wide text-white uppercase">
+            MONITORING SISTEM
+          </h1>
+          <p class="text-xs text-on-surface-variant max-w-2xl leading-relaxed">
+            Pusat pengelolaan dan pemantauan sistem KickDiary. Pantau akun pemain yang terdaftar serta tinjau seluruh
+            riwayat aktivitas sistem secara transparan dan aman.
+          </p>
+        </div>
+
+        <!-- Sub-Tab Switcher -->
+        <div
+          class="flex items-center bg-surface-container-lowest p-1.5 rounded-xl border border-white/10 shrink-0 self-start md:self-auto z-10">
+          <button onclick="switchAdminSubTab('users')" id="btn-admin-tab-users"
+            class="px-5 py-2 font-headline text-base tracking-wider uppercase transition bg-primary-container text-slate-950 font-bold shadow-[0_0_15px_rgba(229,169,60,0.3)]">
+            MANAJEMEN PENGGUNA
+          </button>
+          <button onclick="switchAdminSubTab('logs')" id="btn-admin-tab-logs"
+            class="px-5 py-2 font-headline text-base tracking-wider uppercase transition text-on-surface-variant hover:text-white">
+            LOG AKTIVITAS
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL 1: MANAJEMEN USER (UC-026) -->
+      <div id="admin-panel-users" class="space-y-4">
+        <!-- Filter Bar Pengguna (Alur Alternatif 4.1a) -->
+        <div class="fifa-card rounded-xl p-4 border border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
+            <div class="relative flex-1 min-w-[200px]">
+              <span
+                class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">search</span>
+              <input type="text" id="admin-user-search" onkeydown="if(event.key==='Enter') fetchAdminUsers()"
+                placeholder="Cari nama lengkap atau email..." class="w-full pl-9 pr-3 py-2 fifa-input text-xs" />
+            </div>
+            <select id="admin-user-tier" onchange="fetchAdminUsers()"
+              class="px-3 py-2 fifa-input text-xs font-semibold">
+              <option value="">Semua Tier</option>
+              <option value="Free">Tier Free</option>
+              <option value="Premium">Tier Premium</option>
+              <option value="Tim">Tier Tim</option>
+            </select>
+            <select id="admin-user-role" onchange="fetchAdminUsers()"
+              class="px-3 py-2 fifa-input text-xs font-semibold">
+              <option value="">Semua Role</option>
+              <option value="User">Role User</option>
+              <option value="Admin">Role Admin</option>
+            </select>
+            <button onclick="fetchAdminUsers()"
+              class="px-4 py-2 bg-primary-container hover:bg-primary text-slate-950 font-headline text-sm tracking-wider uppercase font-bold transition">
+              CARI
+            </button>
+            <button onclick="resetAdminUserFilters()"
+              class="px-3 py-2 bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-white text-xs font-bold uppercase transition">
+              RESET
+            </button>
+          </div>
+          <div class="text-right">
+            <span id="admin-users-count-badge"
+              class="px-3 py-1 bg-surface-container-lowest text-primary font-mono text-xs font-bold border border-primary/20">
+              0 PENGGUNA TERDAFTAR
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Pengguna -->
+        <div class="fifa-card rounded-xl border border-white/10 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-surface-container-lowest border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
+                <tr>
+                  <th class="py-3.5 px-4">ID</th>
+                  <th class="py-3.5 px-4">Pengguna</th>
+                  <th class="py-3.5 px-4">Email Terdaftar</th>
+                  <th class="py-3.5 px-4">Role</th>
+                  <th class="py-3.5 px-4">Tier Langganan</th>
+                  <th class="py-3.5 px-4">Status Akun</th>
+                  <th class="py-3.5 px-4">Posisi & Negara</th>
+                  <th class="py-3.5 px-4 text-right">Terdaftar Pada</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-table-body" class="divide-y divide-white/5 text-on-surface">
+                <tr>
+                  <td colspan="8" class="text-center py-8 text-on-surface-variant italic">Memuat daftar pengguna...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: LOG AKTIVITAS SISTEM (UC-027) -->
+      <div id="admin-panel-logs" class="hidden space-y-4">
+        <div
+          class="p-3.5 rounded-xl bg-surface-container-lowest border border-sky-500/20 flex items-center justify-between text-xs text-on-surface-variant">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-sky-400 text-[18px]">security</span>
+            <span><strong>Keamanan Sistem:</strong> Catatan log aktivitas dicatat secara otomatis dan permanen untuk
+              transparansi keamanan sistem.</span>
+          </div>
+          <span class="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SISTEM AMAN
+          </span>
+        </div>
+
+        <!-- Filter Bar Log Aktivitas (Alur Alternatif 4.1a) -->
+        <div class="fifa-card rounded-xl p-4 border border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
+            <select id="admin-log-type" onchange="fetchAdminLogs()" class="px-3 py-2 fifa-input text-xs font-semibold">
+              <option value="">Semua Tipe Aktivitas</option>
+              <option value="REGISTER">REGISTER</option>
+              <option value="LOGIN">LOGIN</option>
+              <option value="LOGOUT">LOGOUT</option>
+              <option value="GENERATE_STORY">GENERATE_STORY</option>
+              <option value="SHARE_STORY">SHARE_STORY</option>
+              <option value="VIEW_SHARED_STORY">VIEW_SHARED_STORY</option>
+            </select>
+            <input type="date" id="admin-log-date" onchange="fetchAdminLogs()" title="Filter Tanggal (YYYY-MM-DD)"
+              class="px-3 py-2 fifa-input text-xs" />
+            <div class="relative flex-1 min-w-[180px]">
+              <span
+                class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-[18px]">search</span>
+              <input type="text" id="admin-log-search" onkeydown="if(event.key==='Enter') fetchAdminLogs()"
+                placeholder="Cari deskripsi aktivitas..." class="w-full pl-9 pr-3 py-2 fifa-input text-xs" />
+            </div>
+            <button onclick="fetchAdminLogs()"
+              class="px-4 py-2 bg-secondary/80 hover:bg-secondary text-slate-950 font-headline text-sm tracking-wider uppercase font-bold transition">
+              CARI
+            </button>
+            <button onclick="resetAdminLogFilters()"
+              class="px-3 py-2 bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-white text-xs font-bold uppercase transition">
+              RESET
+            </button>
+          </div>
+          <div class="text-right">
+            <span id="admin-logs-count-badge"
+              class="px-3 py-1 bg-surface-container-lowest text-secondary font-mono text-xs font-bold border border-secondary/20">
+              0 AKTIVITAS TERCATAT
+            </span>
+          </div>
+        </div>
+
+        <!-- Tabel Log Aktivitas Kronologis -->
+        <div class="fifa-card rounded-xl border border-white/10 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead
+                class="bg-surface-container-lowest border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
+                <tr>
+                  <th class="py-3.5 px-4">ID</th>
+                  <th class="py-3.5 px-4">Waktu (WIB / UTC)</th>
+                  <th class="py-3.5 px-4">Aktor Pengguna</th>
+                  <th class="py-3.5 px-4">Tipe Aktivitas</th>
+                  <th class="py-3.5 px-4">Deskripsi Rinci Peristiwa</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-table-body" class="divide-y divide-white/5 text-on-surface font-mono">
+                <tr>
+                  <td colspan="5" class="text-center py-8 text-on-surface-variant italic font-sans">Memuat riwayat log
+                    aktivitas...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+    <!-- VIEW: PENCARIAN PEMAIN PROFESIONAL -->
+    <section id="view-real-player" class="hidden w-full space-y-6">
+      <div class="fifa-card rounded-2xl p-6 md:p-8 border border-white/10">
+        <div class="mb-6">
+          <p class="text-xs font-bold tracking-widest uppercase text-primary mb-1">Pencarian Pemain Profesional</p>
+          <h2 class="font-headline text-3xl md:text-4xl text-white uppercase tracking-wide">
+            Cari Pemain <span class="text-primary">Sepakbola</span>
+          </h2>
+          <p class="text-sm text-on-surface-variant mt-1">
+            Ketik nama pemain untuk mencari dari data tersimpan maupun sumber eksternal.
+          </p>
+        </div>
+
+        <form onsubmit="handleSearchPlayers(event)" class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="real-player-search-input" required minlength="2"
+            placeholder="Contoh: Lionel Messi, Kylian Mbappe, Marselino..."
+            class="flex-1 px-4 py-3 fifa-input text-sm" />
+          <button type="submit" id="btn-search-real-player"
+            class="px-6 py-3 bg-primary-container text-slate-950 font-headline text-lg uppercase tracking-wider hover:brightness-110 transition flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[20px]">search</span>
+            <span>Cari</span>
+          </button>
+        </form>
+
+        <!-- Indikator Loading -->
+        <div id="real-player-loading" class="hidden mt-6 py-8 text-center">
+          <div class="inline-block w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mb-2">
+          </div>
+          <p class="text-sm text-on-surface-variant">Sedang mencari data pemain...</p>
+        </div>
+
+        <!-- Pesan Status (Kosong / Timeout / Error) -->
+        <div id="real-player-status"
+          class="hidden mt-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm"></div>
+
+        <!-- Daftar Hasil Pencarian -->
+        <div id="real-player-results" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: ANIMASI LOADING AI NARRATIVE (MEMENUHI NFR-009)                    -->
-  <!-- ========================================================================= -->
-  <div id="modal-ai-loading" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="fifa-card max-w-sm w-full rounded-2xl p-7 text-center border-2 border-primary/40 relative shadow-[0_0_40px_rgba(229,169,60,0.3)]">
+  <!-- MODAL: FORM PEMILIHAN RENTANG MUSIM (SRS UC-021 Langkah 2-5) -->
+  <div id="modal-season-review"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="fifa-card max-w-md w-full rounded-2xl p-6 sm:p-7 border border-secondary/40 relative">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary">emoji_events</span>
+          <h3 class="font-headline text-2xl text-white tracking-wider uppercase">PILIH RENTANG MUSIM</h3>
+        </div>
+        <button onclick="closeSeasonReviewModal()" class="text-on-surface-variant hover:text-white p-1">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p class="text-xs text-on-surface-variant mb-4">
+        Pilih rentang tanggal mulai dan tanggal selesai musim kompetisi untuk mengagregasi seluruh data pertandingan
+        Anda menjadi artikel Season Review.
+      </p>
+      <form onsubmit="handleGenerateSeasonReview(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Nama / Label
+            Musim</label>
+          <input type="text" id="sr-season-name" value="Musim 2026" required
+            class="w-full px-3.5 py-2 fifa-input text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Tanggal
+              Mulai</label>
+            <input type="date" id="sr-start-date" required class="w-full px-3 py-2 fifa-input text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Tanggal
+              Selesai</label>
+            <input type="date" id="sr-end-date" required class="w-full px-3 py-2 fifa-input text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Gaya
+              Narasi</label>
+            <select id="sr-style" class="w-full px-3 py-2 fifa-input text-xs font-bold uppercase">
+              <option value="Dramatis">Dramatis</option>
+              <option value="Formal">Formal</option>
+              <option value="Santai">Santai</option>
+            </select>
+          </div>
+          <div>
+            <label
+              class="block text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1">Bahasa</label>
+            <select id="sr-language" class="w-full px-3 py-2 fifa-input text-xs font-bold uppercase">
+              <option value="Indonesia">Indonesia</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeSeasonReviewModal()"
+            class="px-4 py-2 bg-surface-container-high text-xs font-bold uppercase text-on-surface-variant hover:text-white">
+            BATAL
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 bg-secondary hover:bg-secondary-container text-slate-950 font-headline text-lg tracking-wider uppercase font-bold transition">
+            PROSES SEASON REVIEW
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OPSI BAGIKAN STORY & MEDIA SOSIAL (SRS UC-025 Langkah 4-5 & Alt Flow 5.1a) -->
+  <div id="modal-share-story"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="fifa-card max-w-md w-full rounded-2xl p-6 sm:p-7 border border-primary/40 relative">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">share</span>
+          <h3 class="font-headline text-2xl text-white tracking-wider uppercase">BAGIKAN STORY</h3>
+        </div>
+        <button onclick="closeShareStoryModal()" class="text-on-surface-variant hover:text-white p-1">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p id="share-modal-story-title" class="text-xs font-bold text-primary uppercase mb-3 truncate"></p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">Tautan Unik
+            Story:</label>
+          <div class="flex gap-2">
+            <input type="text" id="share-modal-url" readonly
+              class="w-full px-3 py-2 fifa-input text-xs text-secondary font-mono" />
+            <button onclick="copyShareModalUrl()"
+              class="px-4 py-2 bg-primary-container hover:bg-primary text-slate-950 font-headline text-base tracking-wider uppercase font-bold whitespace-nowrap">
+              SALIN LINK
+            </button>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-white/10">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-on-surface-variant mb-2">Bagikan
+            Langsung ke Media Sosial:</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="shareToSocial('whatsapp')"
+              class="py-2 px-3 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold uppercase tracking-wider rounded transition">
+              WhatsApp
+            </button>
+            <button onclick="shareToSocial('twitter')"
+              class="py-2 px-3 bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-sky-300 text-xs font-bold uppercase tracking-wider rounded transition">
+              X / Twitter
+            </button>
+            <button onclick="shareToSocial('telegram')"
+              class="py-2 px-3 bg-blue-500/20 hover:bg-blue-500/35 border border-blue-500/40 text-blue-300 text-xs font-bold uppercase tracking-wider rounded transition">
+              Telegram
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ANIMASI LOADING PEMBUATAN NARASI -->
+  <div id="modal-ai-loading"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div
+      class="fifa-card max-w-sm w-full rounded-2xl p-7 text-center border-2 border-primary/40 relative shadow-[0_0_40px_rgba(229,169,60,0.3)]">
       <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
         <div class="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin"></div>
         <span class="material-symbols-outlined text-primary text-3xl animate-pulse">sports_soccer</span>
       </div>
-      <h3 class="font-headline text-3xl text-white tracking-wider uppercase mb-1">AI ENGINE RUNNING</h3>
+      <h3 class="font-headline text-3xl text-white tracking-wider uppercase mb-1">MENYUSUN CERITA</h3>
       <p id="loading-ai-desc" class="text-xs text-on-surface-variant leading-relaxed">
-        Sedang mensintesis data statistik pertandingan menjadi narasi cerita epik...
+        Sedang merangkai statistik dan momen pertandingan menjadi narasi cerita...
       </p>
       <div class="mt-4 flex items-center justify-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
@@ -683,14 +1319,15 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: PEMBACA NARASI CERITA LENGKAP                                      -->
-  <!-- ========================================================================= -->
-  <div id="modal-story-reader" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="fifa-card max-w-2xl w-full rounded-2xl p-6 sm:p-8 border border-white/10 max-h-[90vh] flex flex-col relative overflow-hidden">
+  <!-- MODAL: PEMBACA NARASI CERITA LENGKAP -->
+  <div id="modal-story-reader"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div
+      class="fifa-card max-w-2xl w-full rounded-2xl p-6 sm:p-8 border border-white/10 max-h-[90vh] flex flex-col relative overflow-hidden">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
         <div>
-          <span id="modal-story-style-badge" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30">
+          <span id="modal-story-style-badge"
+            class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30">
             DRAMATIS
           </span>
           <span id="modal-story-date" class="text-xs text-on-surface-variant ml-2">24 Oktober 2026</span>
@@ -704,56 +1341,56 @@
         Judul Cerita
       </h2>
 
-      <div class="flex-1 overflow-y-auto pr-2 text-on-surface text-sm leading-relaxed whitespace-pre-line space-y-4" id="modal-story-content"></div>
+      <div class="flex-1 overflow-y-auto pr-2 text-on-surface text-sm leading-relaxed whitespace-pre-line space-y-4"
+        id="modal-story-content"></div>
 
-      <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
-        <button onclick="shareCurrentStory()" class="px-4 py-2 bg-surface-container-high hover:bg-surface-container-highest text-xs font-bold text-white uppercase tracking-wider transition border border-white/10 flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-[16px]">share</span>
-          <span>SALIN LINK STORY</span>
-        </button>
-        <button onclick="closeStoryModal()" class="px-6 py-2 bg-primary-container hover:bg-primary text-slate-950 font-headline text-lg tracking-wider transition font-bold uppercase">
+      <div class="pt-4 mt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="shareCurrentStory()"
+            class="px-4 py-2 bg-secondary/20 hover:bg-secondary/30 text-xs font-bold text-secondary uppercase tracking-wider transition border border-secondary/40 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">share</span>
+            <span>BAGIKAN STORY</span>
+          </button>
+          <button onclick="exportCurrentStoryPdf()"
+            class="px-4 py-2 bg-primary/20 hover:bg-primary/30 text-xs font-bold text-primary uppercase tracking-wider transition border border-primary/40 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+            <span>EKSPOR STORY KE PDF</span>
+          </button>
+        </div>
+        <button onclick="closeStoryModal()"
+          class="px-6 py-2 bg-primary-container hover:bg-primary text-slate-950 font-headline text-lg tracking-wider transition font-bold uppercase">
           TUTUP
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: ROADMAP TEASER (UNTUK FITUR PASCA-UTS)                             -->
-  <!-- ========================================================================= -->
-  <div id="modal-roadmap" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="fifa-card max-w-md w-full rounded-2xl p-6 border border-white/10 text-center relative">
-      <div class="w-12 h-12 bg-primary/20 border border-primary/40 flex items-center justify-center text-primary mx-auto mb-3">
-        <span class="material-symbols-outlined text-2xl">schedule</span>
-      </div>
-      <h3 class="font-headline text-3xl text-white tracking-wide uppercase">MILESTONE ROADMAP</h3>
-      <p id="modal-roadmap-title" class="text-xs font-bold text-primary mt-1 mb-2">Fitur</p>
-      <p class="text-xs text-on-surface-variant leading-relaxed mb-6">
-        Fitur ini telah tercantum dalam perencanaan arsitektur sistem dan dijadwalkan untuk dirilis pada <strong>Sprint Milestone Pasca-UTS</strong> sesuai rencana pengerjaan.
-      </p>
-      <button onclick="closeRoadmapModal()" class="w-full py-2.5 bg-primary-container hover:bg-primary text-slate-950 font-headline text-lg tracking-wider uppercase font-bold transition">
-        MENGERTI & LANJUTKAN
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- JAVASCRIPT: LOGIKA & INTEGRASI API (BEBAS DARI KODE TEKNIS UC-xxx)        -->
-  <!-- ========================================================================= -->
   <script>
-    const API_URL = "http://localhost:8000/api";
+    const API_URL = "/api";
     let currentAuthMode = "login";
     let currentUser = null;
     let selectedTone = "Dramatis";
+    let selectedLanguage = "Indonesia";
     let allMatches = [];
     let allMetrics = [];
+    let currentStoryFilter = "ALL";
     let currentModalStory = null;
+    let currentShareData = null;
 
     document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedId = urlParams.get("shared_story");
+      if (sharedId) {
+        sessionStorage.setItem("pending_shared_story_id", sharedId);
+      }
+
       const savedToken = localStorage.getItem("kd_token");
       if (savedToken) {
         fetchProfileAndLoadApp();
       } else {
+        if (sharedId) {
+          document.getElementById("shared-story-login-banner").classList.remove("hidden");
+        }
         showAuthView();
       }
     });
@@ -766,6 +1403,7 @@
       document.getElementById("view-custom-player").classList.add("hidden");
       document.getElementById("view-story-vault").classList.add("hidden");
       document.getElementById("view-profile").classList.add("hidden");
+      document.getElementById("view-edit-profile").classList.add("hidden");
     }
 
     function showDashboardView() {
@@ -780,7 +1418,11 @@
       document.getElementById("view-custom-player").classList.add("hidden");
       document.getElementById("view-story-vault").classList.add("hidden");
       document.getElementById("view-profile").classList.add("hidden");
-
+      document.getElementById("view-edit-profile").classList.add("hidden");
+      const adminView = document.getElementById("view-admin");
+      if (adminView) adminView.classList.add("hidden");
+      const realPlayerView = document.getElementById("view-real-player");
+      if (realPlayerView) realPlayerView.classList.add("hidden");
       document.querySelectorAll(".nav-tab").forEach(btn => {
         btn.className = "nav-tab font-headline text-lg uppercase px-5 py-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all";
       });
@@ -789,12 +1431,18 @@
       const targetBtn = document.getElementById("tab-btn-" + tabId);
       if (targetView) targetView.classList.remove("hidden");
       if (targetBtn) {
-        targetBtn.className = "nav-tab font-headline text-lg uppercase px-5 py-1.5 transition-all bg-primary-container text-slate-950 shadow-[0_0_15px_rgba(229,169,60,0.4)]";
+        if (tabId === "admin") {
+          targetBtn.className = "nav-tab font-headline text-lg uppercase px-5 py-1.5 transition-all bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.4)] flex items-center gap-1.5";
+        } else {
+          targetBtn.className = "nav-tab font-headline text-lg uppercase px-5 py-1.5 transition-all bg-primary-container text-slate-950 shadow-[0_0_15px_rgba(229,169,60,0.4)]";
+        }
       }
 
       if (tabId === "custom-player") renderCustomPlayerView();
       else if (tabId === "story-vault") fetchStories();
       else if (tabId === "home") refreshHomeStats();
+      else if (tabId === "profile") updateNavbarAndProfileUI();
+      else if (tabId === "admin") loadAdminDashboard();
     }
 
     function setAuthMode(mode) {
@@ -820,17 +1468,30 @@
     function setTone(tone) {
       selectedTone = tone;
       document.querySelectorAll(".tone-btn").forEach(b => {
-        b.className = "tone-btn font-headline text-base tracking-wider px-3.5 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5";
+        b.className = "tone-btn font-headline text-base tracking-wider px-3 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5";
       });
       const activeBtn = document.getElementById("btn-tone-" + tone.toLowerCase());
       if (activeBtn) {
-        activeBtn.className = "tone-btn font-headline text-base tracking-wider px-3.5 py-1 transition bg-primary-container text-slate-950 font-bold";
+        activeBtn.className = "tone-btn font-headline text-base tracking-wider px-3 py-1 transition bg-primary-container text-slate-950 font-bold";
       }
+      const cpTone = document.getElementById("cp-tone-select");
+      if (cpTone) cpTone.value = tone;
     }
 
-    // =========================================================================
-    // AUTENTIKASI
-    // =========================================================================
+    function setLanguage(lang) {
+      selectedLanguage = lang;
+      document.querySelectorAll(".lang-btn").forEach(b => {
+        b.className = "lang-btn font-headline text-base tracking-wider px-3 py-1 transition text-on-surface-variant hover:text-white bg-surface-container-lowest border border-white/5";
+      });
+      const activeBtn = document.getElementById("btn-lang-" + lang.toLowerCase());
+      if (activeBtn) {
+        activeBtn.className = "lang-btn font-headline text-base tracking-wider px-3 py-1 transition bg-secondary text-slate-950 font-bold";
+      }
+      const cpLang = document.getElementById("cp-lang-select");
+      if (cpLang) cpLang.value = lang;
+    }
+
+    // Autentikasi
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById("login-email").value.trim();
@@ -900,10 +1561,27 @@
         });
         if (!res.ok) throw new Error("Sesi telah kedaluwarsa");
         currentUser = await res.json();
-        
+
         updateNavbarAndProfileUI();
         await fetchAllData();
         showDashboardView();
+
+        // Jika pengguna baru saja login setelah mengklik link share story (SRS UC-025 Alt Flow 5.1b)
+        const pendingSharedId = sessionStorage.getItem("pending_shared_story_id");
+        if (pendingSharedId) {
+          sessionStorage.removeItem("pending_shared_story_id");
+          document.getElementById("shared-story-login-banner").classList.add("hidden");
+          try {
+            const sRes = await fetch(`${API_URL}/stories/public/${pendingSharedId}`, {
+              headers: { "Accept": "application/json" }
+            });
+            if (sRes.ok) {
+              const sharedStory = await sRes.json();
+              openStoryModal(sharedStory);
+              showToast("Menampilkan Story yang dibagikan kepada Anda.", "info");
+            }
+          } catch (_) { }
+        }
       } catch (err) {
         localStorage.removeItem("kd_token");
         showAuthView();
@@ -927,22 +1605,93 @@
     function updateNavbarAndProfileUI() {
       if (!currentUser) return;
       const initial = currentUser.full_name ? currentUser.full_name.charAt(0).toUpperCase() : "U";
-      
-      document.getElementById("nav-user-avatar").innerText = initial;
+      const avatarHtml = currentUser.profile_picture
+        ? `<img src="${currentUser.profile_picture}" alt="Avatar" class="w-full h-full object-cover rounded-full" />`
+        : initial;
+
+      document.getElementById("nav-user-avatar").innerHTML = avatarHtml;
       document.getElementById("nav-user-name").innerText = currentUser.full_name;
-      document.getElementById("nav-tier-badge").innerText = `${currentUser.tier} TIER`;
-      
-      document.getElementById("home-player-avatar").innerText = initial;
+
+      const adminTabBtn = document.getElementById("tab-btn-admin");
+      const navTierBadge = document.getElementById("nav-tier-badge");
+      if (currentUser.role === "Admin") {
+        if (adminTabBtn) adminTabBtn.classList.remove("hidden");
+        if (navTierBadge) {
+          navTierBadge.className = "bg-rose-500/20 text-rose-400 border border-rose-500/40 font-bold text-[11px] px-2.5 py-0.5 tracking-wider uppercase";
+          navTierBadge.innerText = "ADMINISTRATOR";
+        }
+      } else {
+        if (adminTabBtn) adminTabBtn.classList.add("hidden");
+        if (navTierBadge) {
+          navTierBadge.className = "bg-primary/20 text-primary font-bold text-[11px] px-2.5 py-0.5 tracking-wider uppercase";
+          navTierBadge.innerText = `${currentUser.tier} TIER`;
+        }
+      }
+
+      document.getElementById("home-player-avatar").innerHTML = avatarHtml;
       document.getElementById("home-player-name").innerText = currentUser.full_name;
       document.getElementById("home-player-position").innerText = currentUser.position || "ST";
       document.getElementById("home-player-country").innerText = currentUser.country || "INDONESIA";
+
+      // Tampilan di View Profil (Read-Only)
+      const profDisplayAvatar = document.getElementById("prof-display-avatar");
+      if (profDisplayAvatar) profDisplayAvatar.innerHTML = avatarHtml;
+      const profDisplayFullname = document.getElementById("prof-display-fullname");
+      if (profDisplayFullname) profDisplayFullname.innerText = currentUser.full_name;
+      const profDisplayEmail = document.getElementById("prof-display-email");
+      if (profDisplayEmail) profDisplayEmail.innerText = currentUser.email;
+      const profDisplayPos = document.getElementById("prof-display-position");
+      if (profDisplayPos) profDisplayPos.innerText = currentUser.position || "STRIKER";
+      const profDisplayCountry = document.getElementById("prof-display-country");
+      if (profDisplayCountry) profDisplayCountry.innerText = currentUser.country || "INDONESIA";
+      const profDisplayBio = document.getElementById("prof-display-bio");
+      if (profDisplayBio) profDisplayBio.innerText = currentUser.bio || "Pemain sepakbola amatir bersemangat tinggi.";
+
+      // Tampilan di View Form Edit Profil
+      const profAvatarBox = document.getElementById("prof-avatar-box");
+      if (profAvatarBox) profAvatarBox.innerHTML = avatarHtml;
 
       document.getElementById("prof-fullname").value = currentUser.full_name;
       document.getElementById("prof-email").value = currentUser.email;
       document.getElementById("prof-position").value = currentUser.position || "Striker";
       document.getElementById("prof-country").value = currentUser.country || "Indonesia";
       document.getElementById("prof-bio").value = currentUser.bio || "";
+      document.getElementById("prof-photo-data").value = currentUser.profile_picture || "";
       document.getElementById("prof-tier-badge").innerText = `${currentUser.tier} TIER`;
+    }
+
+    function openEditProfileView() {
+      document.getElementById("view-profile").classList.add("hidden");
+      document.getElementById("view-edit-profile").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEditProfile() {
+      document.getElementById("view-edit-profile").classList.add("hidden");
+      document.getElementById("view-profile").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleProfilePhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      // SRS UC-006 Exceptional Flow 7.1a: Ukuran foto maksimal 2MB
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("Ukuran foto maksimal 2MB", "error");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        document.getElementById("prof-photo-data").value = dataUrl;
+        const profAvatarBox = document.getElementById("prof-avatar-box");
+        if (profAvatarBox) {
+          profAvatarBox.innerHTML = `<img src="${dataUrl}" alt="Preview Foto Profil" class="w-full h-full object-cover rounded-full" />`;
+        }
+        showToast("Foto profil siap disimpan. Klik Simpan Perubahan Profil.", "info");
+      };
+      reader.readAsDataURL(file);
     }
 
     async function handleUpdateProfile(e) {
@@ -952,6 +1701,7 @@
       const position = document.getElementById("prof-position").value;
       const country = document.getElementById("prof-country").value.trim();
       const bio = document.getElementById("prof-bio").value.trim();
+      const profile_picture = document.getElementById("prof-photo-data").value || null;
 
       try {
         const res = await fetch(`${API_URL}/auth/profile`, {
@@ -960,22 +1710,21 @@
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           },
-          body: JSON.stringify({ full_name, position, country, bio })
+          body: JSON.stringify({ full_name, position, country, bio, profile_picture })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Gagal memperbarui profil");
+        if (!res.ok) throw new Error(data.detail || "Gagal menyimpan perubahan");
 
         currentUser = data;
         updateNavbarAndProfileUI();
+        cancelEditProfile();
         showToast("Profil berhasil diperbarui!", "success");
       } catch (err) {
         showToast(err.message, "error");
       }
     }
 
-    // =========================================================================
-    // DATA PERTANDINGAN & METRIK KUSTOM
-    // =========================================================================
+    // Data Pertandingan & Metrik Kustom
     async function fetchAllData() {
       const token = localStorage.getItem("kd_token");
       const headers = { "Authorization": `Bearer ${token}` };
@@ -1021,7 +1770,6 @@
       const totalGoals = allMatches.reduce((acc, m) => acc + (m.goals || 0), 0);
       document.getElementById("home-total-goals").innerText = `${totalGoals} GOL`;
 
-      // Rating calculation dinamis
       const baseRating = 75 + Math.min(allMatches.length * 2, 10) + Math.min(totalGoals * 2, 10);
       document.getElementById("fut-rating").innerText = Math.min(baseRating, 95);
 
@@ -1064,27 +1812,142 @@
         listContainer.innerHTML = `<p class="text-xs text-on-surface-variant/60 italic">Belum ada metrik kustom yang dibuat.</p>`;
       }
 
-      const tableBody = document.getElementById("matches-table-body");
-      if (allMatches && allMatches.length > 0) {
-        tableBody.innerHTML = allMatches.map(m => `
-          <tr class="hover:bg-white/5 transition">
-            <td class="py-2.5 px-3 whitespace-nowrap text-on-surface-variant font-semibold">${m.match_date}</td>
-            <td class="py-2.5 px-3 font-bold text-white uppercase"><span class="text-secondary">${m.team_name || 'Tim Anda'}</span> vs ${m.opponent}</td>
-            <td class="py-2.5 px-3 text-center font-headline text-xl text-primary font-bold">${m.score_home} : ${m.score_away}</td>
-            <td class="py-2.5 px-3 text-center text-on-surface">${m.minutes_played}'</td>
-            <td class="py-2.5 px-3 text-center text-secondary font-bold font-headline text-lg">${m.goals}</td>
-            <td class="py-2.5 px-3 text-center text-tertiary font-bold font-headline text-lg">${m.assists}</td>
-            <td class="py-2.5 px-3 text-on-surface-variant max-w-xs truncate">${m.memorable_moment || '-'}</td>
-            <td class="py-2.5 px-3 text-right">
-              <button onclick="generateStoryForMatch(${m.id})" class="px-3 py-1 bg-primary/20 text-primary hover:bg-primary/30 text-xs font-headline tracking-wider transition border border-primary/30 uppercase font-bold">
-                BUAT CERITA
-              </button>
-            </td>
-          </tr>
-        `).join("");
+      applyMatchFilters();
+    }
 
+    async function applyMatchFilters() {
+      const token = localStorage.getItem("kd_token");
+      const opponentFilter = (document.getElementById("filter-match-opponent")?.value || "").trim();
+      const periodFilter = (document.getElementById("filter-match-period")?.value || "").trim();
+
+      const params = new URLSearchParams();
+      if (opponentFilter) params.append("opponent", opponentFilter);
+      if (periodFilter) params.append("period", periodFilter);
+
+      try {
+        const res = await fetch(`${API_URL}/matches?${params.toString()}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const filteredMatches = await res.json();
+        renderMatchesTable(filteredMatches);
+      } catch (err) {
+        renderMatchesTable(allMatches);
+      }
+    }
+
+    function resetMatchFilters() {
+      const oppInput = document.getElementById("filter-match-opponent");
+      const perInput = document.getElementById("filter-match-period");
+      if (oppInput) oppInput.value = "";
+      if (perInput) perInput.value = "";
+      applyMatchFilters();
+    }
+
+    function renderMatchesTable(matchesList) {
+      const tableBody = document.getElementById("matches-table-body");
+      if (matchesList && matchesList.length > 0) {
+        tableBody.innerHTML = matchesList.map(m => {
+          const customBadges = (m.custom_metrics || []).map(cm =>
+            `<span class="inline-block px-1.5 py-0.5 mr-1 mt-1 bg-surface-container-high border border-white/10 text-[10px] text-secondary font-semibold rounded">${cm.metric_name}: ${cm.value} ${cm.unit}</span>`
+          ).join("");
+          return `
+            <tr class="hover:bg-white/5 transition">
+              <td class="py-2.5 px-3 whitespace-nowrap text-on-surface-variant font-semibold">
+                <div>${m.match_date}</div>
+                <div class="text-[10px] text-tertiary font-bold">${m.match_time || '15:30'} WIB</div>
+              </td>
+              <td class="py-2.5 px-3 font-bold text-white uppercase"><span class="text-secondary">${m.team_name || 'Tim Anda'}</span> vs ${m.opponent}</td>
+              <td class="py-2.5 px-3 text-center font-headline text-xl text-primary font-bold">${m.score_home} : ${m.score_away}</td>
+              <td class="py-2.5 px-3 text-center text-on-surface">${m.minutes_played}'</td>
+              <td class="py-2.5 px-3 text-center text-secondary font-bold font-headline text-lg">${m.goals}</td>
+              <td class="py-2.5 px-3 text-center text-tertiary font-bold font-headline text-lg">${m.assists}</td>
+              <td class="py-2.5 px-3 text-on-surface-variant max-w-xs">
+                <div class="truncate">${m.memorable_moment || '-'}</div>
+                ${customBadges ? `<div>${customBadges}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button onclick="startEditMatch(${m.id})" class="px-2.5 py-1 bg-tertiary/15 text-tertiary hover:bg-tertiary/30 text-xs font-headline tracking-wider transition border border-tertiary/30 uppercase font-bold" title="Ubah Data Pertandingan">
+                    UBAH
+                  </button>
+                  <button onclick="handleDeleteMatch(${m.id})" class="px-2.5 py-1 bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 text-xs font-headline tracking-wider transition border border-rose-500/30 uppercase font-bold" title="Hapus Data Pertandingan">
+                    HAPUS
+                  </button>
+                  <button onclick="generateStoryForMatch(${m.id})" class="px-3 py-1 bg-primary/20 text-primary hover:bg-primary/30 text-xs font-headline tracking-wider transition border border-primary/30 uppercase font-bold">
+                    BUAT CERITA
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
       } else {
-        tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-on-surface-variant italic">Belum ada data pertandingan yang dicatat.</td></tr>`;
+        const emptyMsg = (!allMatches || allMatches.length === 0)
+          ? "Belum ada data pertandingan, silakan input terlebih dahulu."
+          : "Tidak ada data pertandingan yang sesuai dengan filter.";
+        tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-on-surface-variant italic">${emptyMsg}</td></tr>`;
+      }
+    }
+
+    function startEditMatch(matchId) {
+      const m = allMatches.find(item => item.id === matchId);
+      if (!m) return;
+
+      document.getElementById("match-edit-id").value = m.id;
+      document.getElementById("match-date").value = m.match_date;
+      document.getElementById("match-time").value = m.match_time || "15:30";
+      document.getElementById("match-team-name").value = m.team_name || "Tim Anda";
+      document.getElementById("match-opponent").value = m.opponent;
+      document.getElementById("match-score-home").value = m.score_home;
+      document.getElementById("match-score-away").value = m.score_away;
+      document.getElementById("match-position").value = m.position;
+      document.getElementById("match-minutes").value = m.minutes_played;
+      document.getElementById("match-goals").value = m.goals;
+      document.getElementById("match-assists").value = m.assists;
+      document.getElementById("match-yellow").value = m.yellow_cards;
+      document.getElementById("match-red").value = m.red_cards;
+      document.getElementById("match-moment").value = m.memorable_moment || "";
+
+      document.querySelectorAll(".custom-metric-input").forEach(input => {
+        const metricId = parseInt(input.getAttribute("data-metric-id"));
+        const found = (m.custom_metrics || []).find(cm => cm.metric_id === metricId);
+        input.value = found ? found.value : 0;
+      });
+
+      document.getElementById("form-match-title").innerText = `UBAH DATA PERTANDINGAN VS ${m.opponent.toUpperCase()}`;
+      document.getElementById("btn-submit-match").innerText = "PERBARUI DATA PERTANDINGAN";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`Mode ubah aktif untuk laga vs ${m.opponent}`, "info");
+    }
+
+    function cancelEditMatch() {
+      document.getElementById("match-edit-id").value = "";
+      document.getElementById("form-add-match").reset();
+      document.getElementById("form-match-title").innerText = "CATAT PERTANDINGAN BARU";
+      document.getElementById("btn-submit-match").innerText = "SIMPAN DATA PERTANDINGAN";
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+    }
+
+    async function handleDeleteMatch(matchId) {
+      if (!confirm("Apakah Anda yakin ingin menghapus data pertandingan ini beserta Match Story terkait?")) return;
+      const token = localStorage.getItem("kd_token");
+      try {
+        const res = await fetch(`${API_URL}/matches/${matchId}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal menghapus pertandingan");
+
+        showToast("Data pertandingan beserta Match Story terkait berhasil dihapus.", "info");
+        if (document.getElementById("match-edit-id").value == String(matchId)) {
+          cancelEditMatch();
+        }
+        await fetchAllData();
+        renderCustomPlayerView();
+      } catch (err) {
+        showToast(err.message, "error");
       }
     }
 
@@ -1116,7 +1979,7 @@
     }
 
     async function handleDeleteMetric(metricId) {
-      if (!confirm("Hapus metrik ini? Data pertandingan lama tetap aman.")) return;
+      if (!confirm("Hapus metrik kustom ini dari form baru? Data pertandingan lama yang sudah menggunakan metrik ini tetap tersimpan aman.")) return;
       const token = localStorage.getItem("kd_token");
       try {
         const res = await fetch(`${API_URL}/metrics/${metricId}`, {
@@ -1125,7 +1988,7 @@
         });
         if (!res.ok) throw new Error("Gagal menghapus metrik");
 
-        showToast("Metrik kustom dihapus.", "info");
+        showToast("Metrik kustom dihapus dari form baru (histori laga lama tetap aman).", "info");
         await fetchAllData();
         renderCustomPlayerView();
       } catch (err) {
@@ -1133,10 +1996,11 @@
       }
     }
 
-    async function handleAddMatch(e) {
+    async function handleSaveMatch(e) {
       e.preventDefault();
       const token = localStorage.getItem("kd_token");
       const btn = document.getElementById("btn-submit-match");
+      const editId = document.getElementById("match-edit-id").value;
 
       const customMetricsPayload = [];
       document.querySelectorAll(".custom-metric-input").forEach(input => {
@@ -1147,10 +2011,10 @@
 
       const payload = {
         match_date: document.getElementById("match-date").value,
+        match_time: document.getElementById("match-time").value || "15:30",
         team_name: document.getElementById("match-team-name").value.trim() || "Tim Anda",
         opponent: document.getElementById("match-opponent").value.trim(),
         score_home: parseInt(document.getElementById("match-score-home").value) || 0,
-
         score_away: parseInt(document.getElementById("match-score-away").value) || 0,
         position: document.getElementById("match-position").value.trim(),
         minutes_played: parseInt(document.getElementById("match-minutes").value) || 90,
@@ -1166,8 +2030,11 @@
       btn.innerText = "MENYIMPAN...";
 
       try {
-        const res = await fetch(`${API_URL}/matches`, {
-          method: "POST",
+        const url = editId ? `${API_URL}/matches/${editId}` : `${API_URL}/matches`;
+        const method = editId ? "PUT" : "POST";
+
+        const res = await fetch(url, {
+          method,
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
@@ -1175,23 +2042,26 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Gagal mencatat pertandingan");
+        if (!res.ok) throw new Error(data.detail || "Gagal menyimpan pertandingan");
 
-        showToast(`Pertandingan vs ${payload.opponent} berhasil disimpan!`, "success");
-        document.getElementById("form-add-match").reset();
+        if (editId) {
+          showToast(`Data pertandingan vs ${payload.opponent} berhasil diperbarui!`, "success");
+          cancelEditMatch();
+        } else {
+          showToast(`Pertandingan vs ${payload.opponent} berhasil disimpan!`, "success");
+          document.getElementById("form-add-match").reset();
+        }
         await fetchAllData();
         renderCustomPlayerView();
       } catch (err) {
         showToast(err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.innerText = "SIMPAN DATA PERTANDINGAN";
+        btn.innerText = document.getElementById("match-edit-id").value ? "PERBARUI DATA PERTANDINGAN" : "SIMPAN DATA PERTANDINGAN";
       }
     }
 
-    // =========================================================================
-    // AI STORYTELLING & ANIMASI LOADING (MEMENUHI NFR-009)
-    // =========================================================================
+    // AI Storytelling & Season Review
     async function generateStoryFromHome() {
       if (!allMatches || allMatches.length === 0) {
         showToast("Belum ada data pertandingan! Silakan catat laga terlebih dahulu.", "warning");
@@ -1208,15 +2078,13 @@
 
     async function executeStoryGeneration(matchId, tone) {
       const token = localStorage.getItem("kd_token");
-      
-      // Tampilkan Modal Animasi Loading AI (NFR-009)
+
       const modalLoading = document.getElementById("modal-ai-loading");
-      document.getElementById("loading-ai-desc").innerText = `AI sedang menganalisis statistik pertandingan dan merangkai naskah bergaya ${tone}...`;
+      document.getElementById("loading-ai-desc").innerText = `Sedang menganalisis statistik pertandingan dan merangkai naskah bergaya ${tone} (${selectedLanguage})...`;
       modalLoading.classList.remove("hidden");
       modalLoading.classList.add("flex");
 
-      // Berikan jeda estetis sinematik (1,5 detik) agar animasi loading terlihat jelas
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 1200));
 
       try {
         const res = await fetch(`${API_URL}/stories/generate`, {
@@ -1228,13 +2096,13 @@
           body: JSON.stringify({
             match_id: matchId,
             narrative_style: tone,
-            language: "Indonesia"
+            language: selectedLanguage
           })
         });
         const storyData = await res.json();
         if (!res.ok) throw new Error(storyData.detail || "Gagal membuat cerita");
 
-        showToast("Narasi AI berhasil dibuat dan disimpan!", "success");
+        showToast("Narasi Match Story berhasil dibuat dan disimpan!", "success");
         openStoryModal(storyData);
       } catch (err) {
         showToast(err.message, "error");
@@ -1244,12 +2112,103 @@
       }
     }
 
+    function openSeasonReviewModal() {
+      if (!allMatches || allMatches.length === 0) {
+        showToast("Belum ada data pertandingan untuk dirangkum! Catat laga terlebih dahulu.", "warning");
+        switchTab("custom-player");
+        return;
+      }
+
+      const dates = allMatches.map(m => m.match_date).filter(Boolean).sort();
+      document.getElementById("sr-start-date").value = dates[0] || "2026-01-01";
+      document.getElementById("sr-end-date").value = dates[dates.length - 1] || "2026-12-31";
+      document.getElementById("sr-style").value = selectedTone;
+      document.getElementById("sr-language").value = selectedLanguage;
+
+      const modal = document.getElementById("modal-season-review");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSeasonReviewModal() {
+      const modal = document.getElementById("modal-season-review");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleGenerateSeasonReview(e) {
+      if (e) e.preventDefault();
+      const season_name = document.getElementById("sr-season-name").value.trim() || "Musim 2026";
+      const start_date = document.getElementById("sr-start-date").value;
+      const end_date = document.getElementById("sr-end-date").value;
+      const narrative_style = document.getElementById("sr-style").value || selectedTone;
+      const language = document.getElementById("sr-language").value || selectedLanguage;
+
+      closeSeasonReviewModal();
+
+      const token = localStorage.getItem("kd_token");
+      const modalLoading = document.getElementById("modal-ai-loading");
+      document.getElementById("loading-ai-desc").innerText = `Sedang merangkum data pertandingan periode ${start_date} s.d. ${end_date} menjadi artikel Season Review (${narrative_style} • ${language})...`;
+      modalLoading.classList.remove("hidden");
+      modalLoading.classList.add("flex");
+
+      await new Promise(resolve => setTimeout(resolve, 1200));
+
+      try {
+        const res = await fetch(`${API_URL}/stories/season-review`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            season_name,
+            start_date,
+            end_date,
+            narrative_style,
+            language
+          })
+        });
+        const storyData = await res.json();
+        if (!res.ok) throw new Error(storyData.detail || "Gagal membuat Season Review");
+
+        showToast("Season Review berhasil dirangkum dan disimpan ke Story Vault!", "success");
+        openStoryModal(storyData);
+        if (!document.getElementById("view-story-vault").classList.contains("hidden")) {
+          fetchStories();
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        modalLoading.classList.add("hidden");
+        modalLoading.classList.remove("flex");
+      }
+    }
+
+    function filterStoriesByType(type) {
+      currentStoryFilter = type;
+      document.querySelectorAll(".story-filter-btn").forEach(btn => {
+        btn.className = "story-filter-btn px-3 py-1 font-headline text-sm tracking-wider uppercase text-on-surface-variant hover:text-white transition";
+      });
+      const activeId = type === "ALL"
+        ? "btn-story-filter-all"
+        : (type === "Match Story" ? "btn-story-filter-match" : "btn-story-filter-season");
+      const activeBtn = document.getElementById(activeId);
+      if (activeBtn) {
+        activeBtn.className = "story-filter-btn px-3 py-1 font-headline text-sm tracking-wider uppercase bg-primary-container text-slate-950 font-bold transition";
+      }
+      fetchStories();
+    }
+
     async function fetchStories() {
       const token = localStorage.getItem("kd_token");
       const grid = document.getElementById("stories-grid");
 
       try {
-        const res = await fetch(`${API_URL}/stories`, {
+        const queryParam = currentStoryFilter && currentStoryFilter !== "ALL"
+          ? `?story_type=${encodeURIComponent(currentStoryFilter)}`
+          : "";
+        const res = await fetch(`${API_URL}/stories${queryParam}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
         const stories = await res.json();
@@ -1259,13 +2218,22 @@
             const dateStr = new Date(s.created_at).toLocaleDateString("id-ID", {
               day: "numeric", month: "long", year: "numeric"
             });
+            const isSeasonReview = s.story_type === "Season Review";
+            const badgeColor = isSeasonReview
+              ? "bg-secondary/20 text-secondary border-secondary/30"
+              : "bg-primary/20 text-primary border-primary/30";
             return `
               <div class="fifa-card rounded-2xl p-6 border border-white/10 flex flex-col justify-between hover:border-primary/40 transition">
                 <div>
                   <div class="flex items-center justify-between mb-3">
-                    <span class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary border border-primary/30">
-                      ${s.narrative_style}
-                    </span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${badgeColor}">
+                        ${s.story_type || 'Match Story'}
+                      </span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-highest text-on-surface-variant">
+                        ${s.narrative_style}
+                      </span>
+                    </div>
                     <span class="text-[11px] text-on-surface-variant font-semibold">${dateStr}</span>
                   </div>
                   <h3 class="font-headline text-2xl text-white tracking-wide leading-tight mb-3 line-clamp-2 uppercase">
@@ -1279,15 +2247,23 @@
                   <button onclick='openStoryModalById(${JSON.stringify(s)})' class="px-3.5 py-1.5 bg-primary-container text-slate-950 font-headline text-base tracking-wider uppercase font-bold hover:bg-primary transition">
                     BACA LENGKAP →
                   </button>
-                  <button onclick="handleDeleteStory(${s.id})" class="text-on-surface-variant hover:text-rose-400 p-1" title="Hapus Cerita">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button onclick="exportStoryPdfById(${s.id})" class="text-on-surface-variant hover:text-primary p-1" title="Ekspor Story ke PDF">
+                      <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                    </button>
+                    <button onclick="shareStoryById(${s.id})" class="text-on-surface-variant hover:text-secondary p-1" title="Bagikan Story">
+                      <span class="material-symbols-outlined text-[18px]">share</span>
+                    </button>
+                    <button onclick="handleDeleteStory(${s.id})" class="text-on-surface-variant hover:text-rose-400 p-1" title="Hapus Cerita">
+                      <span class="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             `;
           }).join("");
         } else {
-          grid.innerHTML = `<div class="col-span-3 text-center py-12 fifa-card rounded-2xl p-8 border border-white/10"><p class="text-on-surface-variant text-sm italic">Belum ada cerita yang di-generate. Buat cerita pertama Anda di tab Home atau Custom Player!</p></div>`;
+          grid.innerHTML = `<div class="col-span-3 text-center py-12 fifa-card rounded-2xl p-8 border border-white/10"><p class="text-on-surface-variant text-sm italic">Belum ada story yang di-generate. Buat cerita pertama Anda di tab Home atau Custom Player!</p></div>`;
         }
       } catch (err) {
         grid.innerHTML = `<p class="text-rose-400 text-xs">Gagal memuat arsip cerita.</p>`;
@@ -1310,13 +2286,11 @@
       }
     }
 
-    // =========================================================================
-    // MODAL DIALOGS
-    // =========================================================================
+    // Modal Dialogs & Share Story Publik
     function openStoryModal(story) {
       currentModalStory = story;
       document.getElementById("modal-story-title").innerText = story.title;
-      document.getElementById("modal-story-style-badge").innerText = `${story.narrative_style} • ${story.language}`;
+      document.getElementById("modal-story-style-badge").innerText = `${story.story_type || 'Match Story'} • ${story.narrative_style} • ${story.language}`;
       document.getElementById("modal-story-date").innerText = new Date(story.created_at).toLocaleDateString("id-ID", {
         day: "numeric", month: "long", year: "numeric"
       });
@@ -1334,28 +2308,114 @@
       document.getElementById("modal-story-reader").classList.remove("flex");
     }
 
-    function shareCurrentStory() {
+    async function shareCurrentStory() {
       if (!currentModalStory) return;
-      const shareUrl = `${window.location.origin}/#story-${currentModalStory.id}`;
-      navigator.clipboard.writeText(shareUrl);
-      showToast("Tautan cerita berhasil disalin ke clipboard!", "success");
+      await shareStoryById(currentModalStory.id);
     }
 
-    function showRoadmapModal(title) {
-      document.getElementById("modal-roadmap-title").innerText = title;
-      document.getElementById("modal-roadmap").classList.remove("hidden");
-      document.getElementById("modal-roadmap").classList.add("flex");
+    async function exportCurrentStoryPdf() {
+      if (!currentModalStory) return;
+      await exportStoryPdfById(currentModalStory.id);
     }
 
-    function closeRoadmapModal() {
-      document.getElementById("modal-roadmap").classList.add("hidden");
-      document.getElementById("modal-roadmap").classList.remove("flex");
+    async function exportLatestStoryPdf() {
+      const token = localStorage.getItem("kd_token");
+      const res = await fetch(`${API_URL}/stories`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const stories = await res.json();
+      if (!stories || stories.length === 0) {
+        showToast("Belum ada cerita untuk diekspor ke PDF!", "warning");
+        return;
+      }
+      await exportStoryPdfById(stories[0].id);
+    }
+
+    async function exportStoryPdfById(storyId) {
+      const token = localStorage.getItem("kd_token");
+      try {
+        const res = await fetch(`${API_URL}/stories/${storyId}/export-pdf`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error("Gagal mengekspor dokumen PDF");
+        const htmlContent = await res.text();
+
+        const printWin = window.open("", "_blank", "width=900,height=800");
+        if (printWin) {
+          printWin.document.open();
+          printWin.document.write(htmlContent);
+          printWin.document.close();
+          setTimeout(() => {
+            printWin.focus();
+            printWin.print();
+          }, 400);
+        }
+        showToast("Dokumen PDF A4 berhasil disiapkan!", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function shareStoryById(storyId) {
+      const token = localStorage.getItem("kd_token");
+      try {
+        const res = await fetch(`${API_URL}/stories/${storyId}/share`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal membuat link share");
+
+        currentShareData = data;
+        document.getElementById("share-modal-story-title").innerText = data.title;
+        document.getElementById("share-modal-url").value = data.share_url;
+        const modal = document.getElementById("modal-share-story");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(data.share_url);
+        }
+        showToast("Tautan unik story berhasil dibuat!", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function closeShareStoryModal() {
+      const modal = document.getElementById("modal-share-story");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function copyShareModalUrl() {
+      const urlInput = document.getElementById("share-modal-url");
+      if (!urlInput) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(urlInput.value);
+      }
+      showToast("Link berhasil disalin ke clipboard!", "success");
+    }
+
+    function shareToSocial(platform) {
+      if (!currentShareData) return;
+      const text = encodeURIComponent(`Baca kisah pertandingan saya "${currentShareData.title}" di KICKDIARY!`);
+      const url = encodeURIComponent(currentShareData.share_url);
+      let targetUrl = "";
+      if (platform === "whatsapp") {
+        targetUrl = `https://wa.me/?text=${text}%20${url}`;
+      } else if (platform === "twitter") {
+        targetUrl = `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
+      } else if (platform === "telegram") {
+        targetUrl = `https://t.me/share/url?url=${url}&text=${text}`;
+      }
+      if (targetUrl) window.open(targetUrl, "_blank");
     }
 
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      
+
       const colors = {
         success: "bg-surface-container-high border-secondary/50 text-secondary",
         error: "bg-surface-container-high border-rose-500/50 text-rose-300",
@@ -1365,7 +2425,7 @@
 
       toast.className = `pointer-events-auto px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-wider shadow-xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 flex items-center gap-2 ${colors[type] || colors.info}`;
       toast.innerHTML = `<span>${message}</span>`;
-      
+
       container.appendChild(toast);
       setTimeout(() => {
         toast.classList.remove("translate-y-2", "opacity-0");
@@ -1376,6 +2436,269 @@
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
+
+    // ==============================================================================
+    // MODUL 6.0: ADMIN & MONITORING (UC-026 & UC-027, FR-022, NFR-004, NFR-013)
+    // ==============================================================================
+
+    let currentAdminSubTab = "users";
+
+    function loadAdminDashboard() {
+      if (!currentUser || currentUser.role !== "Admin") {
+        showToast("Akses ditolak: Menu khusus Administrator sistem.", "error");
+        switchTab("home");
+        return;
+      }
+      switchAdminSubTab(currentAdminSubTab);
+    }
+
+    function switchAdminSubTab(subTab) {
+      currentAdminSubTab = subTab;
+      const btnUsers = document.getElementById("btn-admin-tab-users");
+      const btnLogs = document.getElementById("btn-admin-tab-logs");
+      const panelUsers = document.getElementById("admin-panel-users");
+      const panelLogs = document.getElementById("admin-panel-logs");
+
+      if (subTab === "users") {
+        btnUsers.className = "px-5 py-2 font-headline text-base tracking-wider uppercase transition bg-primary-container text-slate-950 font-bold shadow-[0_0_15px_rgba(229,169,60,0.3)]";
+        btnLogs.className = "px-5 py-2 font-headline text-base tracking-wider uppercase transition text-on-surface-variant hover:text-white";
+        panelUsers.classList.remove("hidden");
+        panelLogs.classList.add("hidden");
+        fetchAdminUsers();
+      } else {
+        btnLogs.className = "px-5 py-2 font-headline text-base tracking-wider uppercase transition bg-secondary text-slate-950 font-bold shadow-[0_0_15px_rgba(56,189,248,0.3)]";
+        btnUsers.className = "px-5 py-2 font-headline text-base tracking-wider uppercase transition text-on-surface-variant hover:text-white";
+        panelLogs.classList.remove("hidden");
+        panelUsers.classList.add("hidden");
+        fetchAdminLogs();
+      }
+    }
+
+    // UC-026: Mengambil dan Menampilkan Daftar Pengguna
+    async function fetchAdminUsers() {
+      const token = localStorage.getItem("kd_token");
+      const search = (document.getElementById("admin-user-search")?.value || "").trim();
+      const tier = (document.getElementById("admin-user-tier")?.value || "").trim();
+      const role = (document.getElementById("admin-user-role")?.value || "").trim();
+
+      const params = new URLSearchParams();
+      if (search) params.append("search", search);
+      if (tier) params.append("tier", tier);
+      if (role) params.append("role", role);
+
+      const tbody = document.getElementById("admin-users-table-body");
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-on-surface-variant italic">Memuat data pengguna...</td></tr>`;
+
+      try {
+        const res = await fetch(`${API_URL}/admin/users?${params.toString()}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || "Gagal memuat daftar user");
+        }
+        const users = await res.json();
+        document.getElementById("admin-users-count-badge").innerText = `${users.length} PENGGUNA TERDAFTAR`;
+
+        if (!users || users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-on-surface-variant italic">Tidak ada pengguna yang sesuai dengan kriteria filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+          const roleBadge = u.role === "Admin"
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30">ADMIN</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white/10 text-slate-300">USER</span>`;
+
+          const tierColor = u.tier === "Premium" ? "text-primary border-primary/30 bg-primary/10"
+            : u.tier === "Tim" ? "text-cyan-400 border-cyan-500/30 bg-cyan-500/10"
+              : "text-slate-400 border-white/10 bg-surface-container-high";
+          const tierBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${tierColor}">${u.tier}</span>`;
+
+          const initial = u.full_name ? u.full_name.charAt(0).toUpperCase() : "U";
+          const avatarHtml = u.profile_picture
+            ? `<img src="${u.profile_picture}" alt="Avatar" class="w-7 h-7 object-cover rounded-full" />`
+            : `<div class="w-7 h-7 rounded-full bg-surface-container-high border border-white/10 flex items-center justify-center font-bold text-[11px] text-primary uppercase">${initial}</div>`;
+
+          const joinDate = u.created_at ? new Date(u.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
+
+          return `
+            <tr class="hover:bg-white/[0.03] transition">
+              <td class="py-3 px-4 font-mono text-on-surface-variant text-[11px]">#${u.id}</td>
+              <td class="py-3 px-4 font-semibold text-white flex items-center gap-2">
+                ${avatarHtml}
+                <span>${u.full_name}</span>
+              </td>
+              <td class="py-3 px-4 text-on-surface-variant font-mono text-[11px]">${u.email}</td>
+              <td class="py-3 px-4">${roleBadge}</td>
+              <td class="py-3 px-4">${tierBadge}</td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${u.status || 'Active'}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-on-surface-variant">${u.position || 'Striker'} • ${u.country || 'Indonesia'}</td>
+              <td class="py-3 px-4 text-right text-on-surface-variant font-mono text-[11px]">${joinDate}</td>
+            </tr>
+          `;
+        }).join("");
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-rose-400 font-semibold">${err.message}</td></tr>`;
+        showToast(err.message, "error");
+      }
+    }
+
+    function resetAdminUserFilters() {
+      const search = document.getElementById("admin-user-search");
+      const tier = document.getElementById("admin-user-tier");
+      const role = document.getElementById("admin-user-role");
+      if (search) search.value = "";
+      if (tier) tier.value = "";
+      if (role) role.value = "";
+      fetchAdminUsers();
+    }
+
+    // UC-027: Mengambil dan Menampilkan Log Aktivitas Sistem
+    async function fetchAdminLogs() {
+      const token = localStorage.getItem("kd_token");
+      const actType = (document.getElementById("admin-log-type")?.value || "").trim();
+      const date = (document.getElementById("admin-log-date")?.value || "").trim();
+      const search = (document.getElementById("admin-log-search")?.value || "").trim();
+
+      const params = new URLSearchParams();
+      if (actType) params.append("activity_type", actType);
+      if (date) params.append("date", date);
+      if (search) params.append("search", search);
+
+      const tbody = document.getElementById("admin-logs-table-body");
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-on-surface-variant italic font-sans">Memuat riwayat log aktivitas...</td></tr>`;
+
+      try {
+        const res = await fetch(`${API_URL}/admin/logs?${params.toString()}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || "Gagal memuat log aktivitas");
+        }
+        const logs = await res.json();
+        document.getElementById("admin-logs-count-badge").innerText = `${logs.length} AKTIVITAS TERCATAT`;
+
+        if (!logs || logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-on-surface-variant italic font-sans">Tidak ada catatan log aktivitas yang cocok dengan kriteria filter.</td></tr>`;
+          return;
+        }
+
+        const typeColorMap = {
+          REGISTER: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+          LOGIN: "bg-sky-500/20 text-sky-400 border-sky-500/30",
+          LOGOUT: "bg-slate-500/20 text-slate-300 border-slate-500/30",
+          GENERATE_STORY: "bg-primary/20 text-primary border-primary/30",
+          SHARE_STORY: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+          VIEW_SHARED_STORY: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+        };
+
+        tbody.innerHTML = logs.map(l => {
+          const colorClass = typeColorMap[l.activity_type] || "bg-white/10 text-white border-white/20";
+          const actBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${colorClass}">${l.activity_type}</span>`;
+          const formattedDate = l.timestamp ? new Date(l.timestamp).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium" }) : "-";
+          const actorDisplay = l.user_email ? `<span class="text-white font-semibold font-sans">${l.user_name || 'User'}</span> <span class="text-on-surface-variant text-[11px]">(${l.user_email})</span>` : `<span class="text-on-surface-variant italic font-sans">Sistem / Pengunjung Anonim</span>`;
+
+          return `
+            <tr class="hover:bg-white/[0.03] transition">
+              <td class="py-3 px-4 text-on-surface-variant text-[11px]">#${l.id}</td>
+              <td class="py-3 px-4 text-secondary text-[11px] whitespace-nowrap">${formattedDate}</td>
+              <td class="py-3 px-4 text-xs">${actorDisplay}</td>
+              <td class="py-3 px-4">${actBadge}</td>
+              <td class="py-3 px-4 text-on-surface text-xs font-sans leading-relaxed">${l.description}</td>
+            </tr>
+          `;
+        }).join("");
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-rose-400 font-semibold font-sans">${err.message}</td></tr>`;
+        showToast(err.message, "error");
+      }
+    }
+
+    function resetAdminLogFilters() {
+      const type = document.getElementById("admin-log-type");
+      const date = document.getElementById("admin-log-date");
+      const search = document.getElementById("admin-log-search");
+      if (type) type.value = "";
+      if (date) date.value = "";
+      if (search) search.value = "";
+      fetchAdminLogs();
+    }
+    async function handleSearchPlayers(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById("real-player-search-input");
+      const loadingEl = document.getElementById("real-player-loading");
+      const statusEl = document.getElementById("real-player-status");
+      const resultsEl = document.getElementById("real-player-results");
+      const btnEl = document.getElementById("btn-search-real-player");
+
+      const keyword = inputEl.value.trim();
+      if (keyword.length < 2) {
+        showToast("Masukkan minimal 2 karakter nama pemain.", "error");
+        return;
+      }
+
+      statusEl.classList.add("hidden");
+      statusEl.textContent = "";
+      resultsEl.innerHTML = "";
+      loadingEl.classList.remove("hidden");
+      btnEl.disabled = true;
+
+      try {
+        const token = localStorage.getItem("kd_token");
+        const res = await fetch(`/api/players/search?q=${encodeURIComponent(keyword)}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.detail || "Gagal mencari pemain.");
+        }
+
+        if (!data.results || data.results.length === 0) {
+          statusEl.textContent = data.message || "Pemain tidak ditemukan, coba nama lain";
+          statusEl.classList.remove("hidden");
+          return;
+        }
+
+        resultsEl.innerHTML = data.results.map(player => `
+          <div
+            onclick="selectRealPlayer(${player.id}, '${(player.name || "").replace(/'/g, "\\'")}')"
+            class="p-4 rounded-xl bg-surface-container-high border border-white/10 hover:border-primary cursor-pointer transition flex flex-col justify-between gap-2"
+          >
+            <div>
+              <h4 class="font-headline text-xl text-white uppercase tracking-wide">${player.name}</h4>
+              <p class="text-xs text-on-surface-variant mt-1">
+                ${player.club || "Klub belum tersedia"} • ${player.position || "Posisi belum tersedia"}
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-white/5">
+              <span class="text-primary font-semibold">${player.market_value || "Nilai pasar -"}</span>
+              <span class="text-on-surface-variant uppercase">${player.source === "cache" ? "Tersimpan" : "Baru"}</span>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        statusEl.textContent = err.message;
+        statusEl.classList.remove("hidden");
+        showToast(err.message, "error");
+      } finally {
+        loadingEl.classList.add("hidden");
+        btnEl.disabled = false;
+      }
+    }
+
+    function selectRealPlayer(playerId, playerName) {
+      showToast(`Pemain dipilih: ${playerName}. Halaman profil detail akan dibangun di langkah berikutnya.`, "info");
+    }
   </script>
 </body>
+
 </html>

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import User
+from app.models import User, RevokedToken
 
 # OAuth2 scheme untuk ekstraksi Bearer token dari header Authorization
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
@@ -58,6 +58,10 @@ def get_current_user(
     if not token:
         raise credentials_exception
 
+    # Cek apakah token sudah dicabut melalui Logout (UC-003 & NFR-003)
+    if db.query(RevokedToken).filter(RevokedToken.token == token).first():
+        raise credentials_exception
+
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         user_id_str = payload.get("sub")
@@ -71,3 +75,20 @@ def get_current_user(
     if user is None or user.status != "Active":
         raise credentials_exception
     return user
+
+
+def get_current_admin(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """
+    Dependency untuk memastikan pengguna yang mengakses endpoint memiliki peran Admin.
+    Memenuhi spesifikasi SRS Bab 5 NFR-004 (RBAC - Role-Based Access Control)
+    dan Use Case UC-026 & UC-027.
+    Jika role bukan Admin, akses ditolak dengan HTTP 403 Forbidden.
+    """
+    if current_user.role != "Admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak. Fitur ini khusus untuk Administrator sistem."
+        )
+    return current_user

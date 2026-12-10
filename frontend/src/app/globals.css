@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-fifa: var(--font-oswald), sans-serif;
+  --font-display: var(--font-bebas), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+  --color-fifaGold: #f2d024;
+  --color-fifaGoldDark: #d4af17;
+}
+
+/* Potongan miring geometris & perisai kartu FIFA 17 */
+.clip-slant-right {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
+}
+
+.clip-slant-left {
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.fut-card-shield {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+}
+
+/* Latar stadion siang hari dengan vignette kontras kiri atas */
+body {
+  background:
+    radial-gradient(circle at 5% 5%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 40%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.15) 30%, rgba(0, 0, 0, 0.35) 100%),
+    url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=2400&q=80') no-repeat center center fixed;
+  background-size: cover;
+}
+
+/* Bayangan teks ala menu konsol */
+.fifa-text-shadow-heading {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.fifa-text-shadow-sub {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* Panel kaca semi-transparan FIFA 17 */
+.fifa-glass-tile {
+  background: rgba(16, 21, 28, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0px;
+}
+
+/* Tab Navigasi Mengambang */
+.tab-button-active {
+  background: rgba(16, 21, 28, 0.92);
+  border-bottom: 3px solid #f2d024;
+  color: #ffffff;
+}
+
+.tab-button-inactive {
+  background: rgba(16, 21, 28, 0.70);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 3px solid transparent;
+  color: #cbd5e1;
+}
+
+/* Transisi halus antar tab */
+.tab-view {
+  animation: fifaFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fifaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tile Kuning Terang (Langganan / Tier) */
+.fifa-yellow-tile {
+  background: linear-gradient(135deg, #e5b91b 0%, #f7d22d 100%);
+  color: #080c14;
+  border: 1px solid #fde047;
+  border-radius: 0px;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.fifa-yellow-tile:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: #ffffff;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 28px rgba(242, 208, 36, 0.8);
+}
+
+/* Tile Shortcut Interaktif (Hover berubah kuning emas + shimmer sweep) */
+.fifa-tile {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0px;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.fifa-tile:hover {
+  background: #f5b935 !important;
+  color: #0b0f19 !important;
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 12px 28px rgba(245, 185, 53, 0.45);
+  border-color: #ffffff !important;
+  z-index: 25;
+}
+
+.fifa-tile:hover * {
+  text-shadow: none !important;
+}
+
+.fifa-tile:hover h1,
+.fifa-tile:hover h2,
+.fifa-tile:hover h3,
+.fifa-tile:hover h4,
+.fifa-tile:hover p,
+.fifa-tile:hover span:not(.fifa-badge-pill):not(.no-hover-invert) {
+  color: #0b0f19 !important;
+}
+
+.fifa-tile:hover .fifa-badge-pill {
+  background: rgba(11, 15, 25, 0.88) !important;
+  color: #f2d024 !important;
+  border-color: rgba(0, 0, 0, 0.4) !important;
+}
+
+.fifa-tile:hover .scorebug-box {
+  background: #0b0f19 !important;
+  color: #ffffff !important;
+}
+
+.fifa-tile:hover .scorebug-box span {
+  color: #ffffff !important;
+}
+
+/* Shimmer cahaya menyapu saat hover tile */
+.fifa-tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, 0.2) 35%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.2) 65%, transparent 85%);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 28;
+  opacity: 0;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-160%) skewX(-20deg);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(210%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.fifa-tile:hover::after {
+  animation: shimmerSweep 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Animasi tombol konsol */
+.fifa-btn-action {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.fifa-btn-action:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 18px rgba(245, 185, 53, 0.4);
+}
+
+.fifa-btn-action:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* Aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+
+  .tab-view,
+  .fifa-tile,
+  .fifa-yellow-tile,
+  .fifa-btn-action {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .fifa-tile::after {
+    display: none !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 14, 20, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #f2d024;
+}

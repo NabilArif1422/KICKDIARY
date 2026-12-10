@@ -38,3 +38,8 @@ htmlcov/
 .idea/
 *.swp
 *.swo
+
+# Dokumen Spesifikasi Lokal
+*.pdf
+.neon
+node_modules/
