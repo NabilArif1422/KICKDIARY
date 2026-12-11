@@ -390,11 +390,15 @@ def healthcheck():
         "database": "connected"
     }
 
-# Siapkan folder static untuk UI web jika belum ada
+# Siapkan folder static untuk UI web jika belum ada (aman untuk read-only filesystem di Vercel)
 static_dir = os.path.join(os.path.dirname(__file__), "app", "static")
-os.makedirs(static_dir, exist_ok=True)
+try:
+    os.makedirs(static_dir, exist_ok=True)
+except OSError:
+    pass
 
-app.mount("/static", StaticFiles(directory=static_dir), name="static")
+if os.path.isdir(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 @app.get("/")
 def serve_index():

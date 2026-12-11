@@ -651,10 +651,19 @@ def get_public_story(
 
 
 def _get_storage_dir(subfolder: str) -> str:
-    """Mendapatkan direktori bucket storage (Cloudinary / S3 Local Bucket)."""
+    """Mendapatkan direktori bucket storage (aman untuk read-only filesystem Vercel dengan fallback /tmp)."""
+    if os.environ.get("VERCEL"):
+        base_dir = os.path.join("/tmp", "kickdiary_storage", subfolder)
+        os.makedirs(base_dir, exist_ok=True)
+        return base_dir
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "static", "storage", subfolder))
-    os.makedirs(base_dir, exist_ok=True)
-    return base_dir
+    try:
+        os.makedirs(base_dir, exist_ok=True)
+        return base_dir
+    except OSError:
+        fallback_dir = os.path.join("/tmp", "kickdiary_storage", subfolder)
+        os.makedirs(fallback_dir, exist_ok=True)
+        return fallback_dir
 
 
 def _upload_static_html_to_storage(story: Story, app_share_url: str, base_url: str) -> str:
