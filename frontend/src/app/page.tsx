@@ -31,6 +31,12 @@ export default function KickDiaryPage() {
   const [playSubMode, setPlaySubMode] = useState<"amatir" | "pro">("amatir");
   const [lang, setLang] = useState<"id" | "en">("id");
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("kd_lang", lang);
+    }
+  }, [lang]);
+
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [metrics, setMetrics] = useState<CustomMetric[]>([]);
   const [stories, setStories] = useState<StoryItem[]>([]);
@@ -445,26 +451,53 @@ export default function KickDiaryPage() {
               </button>
             </div>
             <ul className="text-xs text-slate-200 space-y-2 list-disc pl-4">
-              <li>
-                <strong>HOME:</strong> Ringkasan laga terakhir, kartu karir
-                statistik kamu, dan pintasan cepat.
-              </li>
-              <li>
-                <strong>PLAY (Karir Amatir):</strong> Catat pertandingan, kelola
-                metrik kustom, dan buat Match Story atau Season Review.
-              </li>
-              <li>
-                <strong>PLAY (Pemain Profesional):</strong> Cari profil pemain
-                sepakbola profesional.
-              </li>
-              <li>
-                <strong>STORY VAULT:</strong> Baca ulang seluruh narasi, ekspor
-                ke PDF, atau bagikan tautan.
-              </li>
-              <li>
-                <strong>PROFIL:</strong> Perbarui biodata dan upload foto profil
-                (maksimal 2MB).
-              </li>
+              {lang === "id" ? (
+                <>
+                  <li>
+                    <strong>HOME:</strong> Ringkasan laga terakhir, kartu karir
+                    statistik kamu, dan pintasan cepat.
+                  </li>
+                  <li>
+                    <strong>PLAY (Karir Amatir):</strong> Catat pertandingan, kelola
+                    metrik kustom, dan buat Match Story atau Season Review.
+                  </li>
+                  <li>
+                    <strong>PLAY (Pemain Profesional):</strong> Cari profil &amp; statistik
+                    pemain sepakbola profesional, tambah data manual, dan buat Football Diary.
+                  </li>
+                  <li>
+                    <strong>STORY VAULT:</strong> Baca ulang seluruh narasi, ubah ke
+                    Naskah Video (.TXT / .JSON), ekspor ke PDF, atau bagikan tautan.
+                  </li>
+                  <li>
+                    <strong>PROFIL:</strong> Perbarui biodata, upload foto profil
+                    (maksimal 2MB), dan kelola paket langganan.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <strong>HOME:</strong> Latest match summary, your personal career
+                    stats card, and quick shortcuts.
+                  </li>
+                  <li>
+                    <strong>PLAY (Amateur Career):</strong> Log matches, manage custom
+                    football metrics, and generate Match Stories or Season Reviews.
+                  </li>
+                  <li>
+                    <strong>PLAY (Pro Players):</strong> Search real football player
+                    profiles &amp; stats, add custom stats, and generate Football Diaries.
+                  </li>
+                  <li>
+                    <strong>STORY VAULT:</strong> Re-read all stories, convert into Video
+                    Scripts (.TXT / .JSON), export to PDF, or share links.
+                  </li>
+                  <li>
+                    <strong>PROFILE:</strong> Update your profile info, upload a profile
+                    photo (max 2MB), and manage your subscription plan.
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

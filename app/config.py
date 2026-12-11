@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_EMAIL: Optional[str] = None
     SMTP_APP_PASSWORD: Optional[str] = None
+
+    # API-Football (v3.football.api-sports.io — statistik taktis per posisi & fallback)
+    API_FOOTBALL_KEY: Optional[str] = None
     
     class Config:
         env_file = ".env"

@@ -6,10 +6,12 @@ from datetime import datetime
 import os
 import textwrap
 from app.database import get_db
-from app.models import User, Match, Story, ActivityLog, PlayerCache, PlayerCustomStat, ClubCache, ClubMatch
+from app.models import User, Match, Story, ActivityLog, PlayerCache, PlayerCustomStat, ClubCache, ClubMatch, VideoScript
 from app.schemas import (
     StoryGenerateRequest, SeasonReviewRequest, FootballDiaryGenerateRequest, ClubStoryGenerateRequest,
-    StoryResponse, StoryShareResponse
+    StoryResponse, StoryShareResponse,
+    VideoScriptGenerateRequest, VideoScriptResponse, VideoScriptListResponse, VideoSceneItem,
+    PlayerMatchSpotlightRequest,
 )
 from app.security import get_current_user
 from app.services.ai_story_service import (
@@ -17,10 +19,13 @@ from app.services.ai_story_service import (
     generate_season_review_narrative,
     generate_football_diary_narrative,
     generate_club_story_narrative,
+    generate_video_script_from_story,
+    generate_player_match_spotlight_narrative,
     get_active_gemini_key,
     _call_gemini_flash
 )
 from app.services.storage_service import upload_raw_bytes_to_cloudinary
+from app.services.football_validator import format_club_name, is_same_club, validate_football_moment
 
 router = APIRouter(prefix="/api/stories", tags=["Stories"])
 
@@ -28,37 +33,38 @@ FREE_TIER_MONTHLY_STORY_LIMIT = 5
 
 
 @router.get("/ai-status")
-def check_ai_engine_status():
+def check_ai_engine_status(current_user: User = Depends(get_current_user)):
     """
-    Endpoint diagnostik untuk memverifikasi status koneksi live GEMINI_API_KEY pada file .env.
+    Endpoint diagnostik khusus Administrator untuk memverifikasi status koneksi live AI engine.
+    Dilindungi autentikasi Admin (Security Audit Fix: mencegah unauthenticated quota drain).
     """
+    if current_user.role != "Admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: hanya Administrator yang dapat memeriksa status mesin AI."
+        )
     key = get_active_gemini_key()
     is_configured = bool(key and len(key) > 10)
-    masked = f"{key[:6]}...{key[-4:]}" if is_configured else None
     if not is_configured:
         return {
             "gemini_api_configured": False,
             "live_test_success": False,
-            "masked_key": None,
-            "active_engine": "Smart Narrative Fallback Engine (GEMINI_API_KEY di .env masih kosong)"
+            "active_engine": "Smart Narrative Fallback Engine"
         }
     try:
         reply, model_name = _call_gemini_flash("Balas 1 kata saja: SIAP")
         return {
             "gemini_api_configured": True,
             "live_test_success": True,
-            "masked_key": masked,
             "responding_model": model_name,
             "sample_reply": reply,
             "active_engine": f"Google Gemini AI Live ({model_name})"
         }
-    except Exception as e:
+    except Exception:
         return {
             "gemini_api_configured": True,
             "live_test_success": False,
-            "masked_key": masked,
-            "google_api_error": str(e),
-            "active_engine": "Fallback Aktif (API Key terdeteksi namun ditolak Google Server — lihat google_api_error)"
+            "active_engine": "OpenRouter / Smart Narrative Fallback Aktif"
         }
 
 
@@ -998,3 +1004,249 @@ def delete_story(
     db.delete(story)
     db.commit()
     return {"message": "Story berhasil dihapus dari histori."}
+
+
+# ==============================================================================
+# STUDIO NASKAH VIDEO (NARASI -> STORYBOARD JSON SIAP-REMOTION, BAB 6.19)
+# Kuota: Free maksimal 3x, Premium & Tim tanpa batas
+# ==============================================================================
+
+FREE_VIDEO_SCRIPT_LIMIT = 3
+
+
+def _serialize_video_script(vs: VideoScript, used_quota: int, quota_limit: Optional[int]) -> VideoScriptResponse:
+    raw_scenes = vs.scenes_json if isinstance(vs.scenes_json, list) else []
+    scenes = [
+        VideoSceneItem(
+            scene_number=int(s.get("scene_number") or idx + 1),
+            scene_title=str(s.get("scene_title") or f"SCENE {idx + 1}"),
+            duration_sec=max(2, min(30, int(s.get("duration_sec") or 8))),
+            on_screen_text=str(s.get("on_screen_text") or ""),
+            voiceover=str(s.get("voiceover") or ""),
+            visual_cue=str(s.get("visual_cue") or ""),
+        )
+        for idx, s in enumerate(raw_scenes)
+        if isinstance(s, dict)
+    ]
+    return VideoScriptResponse(
+        id=vs.id,
+        story_id=vs.story_id,
+        title=vs.title,
+        aspect_ratio=vs.aspect_ratio,
+        target_duration=vs.target_duration,
+        video_style=vs.video_style,
+        language=vs.language,
+        scenes=scenes,
+        used_quota=used_quota,
+        quota_limit=quota_limit,
+        created_at=vs.created_at,
+    )
+
+
+@router.get("/{story_id}/video-scripts", response_model=VideoScriptListResponse)
+def list_story_video_scripts(
+    story_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Mengambil riwayat naskah video yang sudah pernah dibuat untuk story ini beserta info kuota."""
+    story = db.query(Story).filter(
+        Story.id == story_id,
+        Story.user_id == current_user.id,
+    ).first()
+    if not story:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Story tidak ditemukan.",
+        )
+
+    used_quota = db.query(VideoScript).filter(VideoScript.user_id == current_user.id).count()
+    quota_limit = FREE_VIDEO_SCRIPT_LIMIT if current_user.tier == "Free" else None
+
+    rows = (
+        db.query(VideoScript)
+        .filter(VideoScript.story_id == story.id, VideoScript.user_id == current_user.id)
+        .order_by(VideoScript.created_at.desc())
+        .all()
+    )
+    return VideoScriptListResponse(
+        used_quota=used_quota,
+        quota_limit=quota_limit,
+        scripts=[_serialize_video_script(r, used_quota, quota_limit) for r in rows],
+    )
+
+
+@router.post("/{story_id}/video-script", response_model=VideoScriptResponse, status_code=status.HTTP_201_CREATED)
+def create_story_video_script(
+    story_id: int,
+    payload: VideoScriptGenerateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Mengubah narasi Story menjadi Naskah Video Terstruktur (5 Scene JSON siap-Remotion).
+    Paket Free dibatasi maksimal 3x generate; paket Premium & Tim tanpa batas.
+    """
+    story = db.query(Story).filter(
+        Story.id == story_id,
+        Story.user_id == current_user.id,
+    ).first()
+    if not story:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Story tidak ditemukan.",
+        )
+
+    used_quota = db.query(VideoScript).filter(VideoScript.user_id == current_user.id).count()
+    quota_limit = FREE_VIDEO_SCRIPT_LIMIT if current_user.tier == "Free" else None
+    if quota_limit is not None and used_quota >= quota_limit:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Kuota Naskah Video paket Free (maksimal {FREE_VIDEO_SCRIPT_LIMIT}x) telah habis. Upgrade ke Premium atau Tim untuk akses tanpa batas.",
+        )
+
+    aspect_ratio = "16:9" if (payload.aspect_ratio or "").strip() == "16:9" else "9:16"
+    target_duration = max(15, min(120, int(payload.target_duration or 60)))
+    video_style = (payload.video_style or "Dramatis").strip()
+
+    result = generate_video_script_from_story(
+        story_title=story.title,
+        story_content=story.content,
+        story_type=story.story_type,
+        aspect_ratio=aspect_ratio,
+        target_duration=target_duration,
+        video_style=video_style,
+        language=story.language,
+    )
+
+    new_vs = VideoScript(
+        user_id=current_user.id,
+        story_id=story.id,
+        title=story.title,
+        aspect_ratio=aspect_ratio,
+        target_duration=target_duration,
+        video_style=video_style,
+        language=story.language,
+        scenes_json=result["scenes"],
+    )
+    db.add(new_vs)
+    db.add(
+        ActivityLog(
+            user_id=current_user.id,
+            activity_type="GENERATE_VIDEO_SCRIPT",
+            description=f"User {current_user.email} membuat Naskah Video ({aspect_ratio}, {target_duration}d) untuk story '{story.title}'.",
+        )
+    )
+    db.commit()
+    db.refresh(new_vs)
+
+    return _serialize_video_script(new_vs, used_quota + 1, quota_limit)
+
+
+
+@router.post("/player-match-spotlight", response_model=StoryResponse, status_code=status.HTTP_201_CREATED)
+def generate_player_match_spotlight(
+    req: PlayerMatchSpotlightRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """
+    Menghasilkan ulasan berita performa pemain profesional pada 1 laga spesifik (Player Spotlight)
+    untuk media massa & konten kreator (Bab 6.20). Tidak mengubah statistik resmi per musim pemain.
+    """
+    ui_lang = (request.headers.get("X-App-Lang") or "id").lower()
+    is_en = ui_lang.startswith("en")
+
+    if req.goals > req.score_team:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Player goals cannot exceed the club's score."
+                if is_en
+                else "Jumlah gol pemain tidak boleh melebihi skor tim."
+            ),
+        )
+    if req.assists > req.score_team:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Player assists cannot exceed the club's score."
+                if is_en
+                else "Jumlah assist pemain tidak boleh melebihi skor tim."
+            ),
+        )
+    if req.goals + req.assists > req.score_team:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Total goals + assists cannot exceed the club's score."
+                if is_en
+                else "Total gol + assist pemain tidak boleh melebihi skor tim."
+            ),
+        )
+
+    player = db.query(PlayerCache).filter(PlayerCache.id == req.player_id).first()
+    if not player:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Player profile not found." if is_en else "Profil pemain tidak ditemukan.",
+        )
+
+    formatted_opponent = format_club_name(req.opponent)
+    if is_same_club(player.club, formatted_opponent):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Opponent team cannot be the same as {player.name}'s current club ({player.club})."
+                if is_en
+                else f"Tim lawan tidak boleh sama dengan klub yang sedang dibela {player.name} ({player.club})."
+            ),
+        )
+
+    moment_check = validate_football_moment(
+        req.key_moment,
+        target_language=req.language,
+        ui_lang=ui_lang,
+    )
+    if not moment_check["valid"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=moment_check["reason"],
+        )
+
+    spotlight_payload = req.model_dump()
+    spotlight_payload["opponent"] = formatted_opponent
+    spotlight_payload["venue"] = "Away" if (req.venue or "").strip().lower() == "away" else "Home"
+
+    result = generate_player_match_spotlight_narrative(
+        player_profile={
+            "name": player.name,
+            "club": player.club,
+            "position": player.position,
+            "nationality": player.nationality,
+        },
+        spotlight_data=spotlight_payload,
+        style=req.narrative_style,
+        language=req.language,
+    )
+
+    new_story = Story(
+        user_id=current_user.id,
+        story_type="Player Spotlight",
+        title=result["title"],
+        content=result["content"],
+        narrative_style=req.narrative_style,
+        language=req.language,
+    )
+    db.add(new_story)
+    db.add(
+        ActivityLog(
+            user_id=current_user.id,
+            activity_type="GENERATE_PLAYER_SPOTLIGHT",
+            description=f"User {current_user.email} membuat ulasan 1 laga ({player.name} vs {formatted_opponent}).",
+        )
+    )
+    db.commit()
+    db.refresh(new_story)
+    return new_story

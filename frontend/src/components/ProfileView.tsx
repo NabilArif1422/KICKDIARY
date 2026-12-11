@@ -582,19 +582,19 @@ export default function ProfileView({
                                             {
                                                 tier: "Premium",
                                                 name: "Premium (Individu)",
-                                                price_idr: 49000,
-                                                price_usd: 3.99,
-                                                target_audience: "Pemain individu perorangan",
+                                                price_idr: 29000,
+                                                price_usd: 1.99,
+                                                target_audience: "Pemain & kreator individu perorangan",
                                                 features: [
-                                                    "Unlimited Match Story & Football Diary",
-                                                    "Season Review Individu & Ekspor PDF A4",
+                                                    "Unlimited Match Story, Football Diary & Ulasan 1 Laga",
+                                                    "Naskah Video Kreator Tanpa Batas & Ekspor PDF A4",
                                                 ],
                                             },
                                             {
                                                 tier: "Tim",
                                                 name: "Tim (Klub & Media Massa)",
-                                                price_idr: 199000,
-                                                price_usd: 14.99,
+                                                price_idr: 99000,
+                                                price_usd: 6.99,
                                                 target_audience: "Admin medsos klub & media massa",
                                                 features: [
                                                     "Semua fitur akses penuh Premium",
@@ -645,11 +645,10 @@ export default function ProfileView({
                                             ? "Pilih Metode Pembayaran"
                                             : "Select Payment Method"}
                                     </label>
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         {[
                                             { id: "qris", label: "QRIS" },
                                             { id: "virtual_account", label: "Virtual Account" },
-                                            { id: "gopay", label: "GoPay" },
                                             { id: "credit_card", label: "Visa / Mastercard" },
                                         ].map((m) => (
                                             <button
@@ -731,26 +730,11 @@ export default function ProfileView({
                                     </div>
 
                                     {activeTx.snap_redirect_url ? (
-                                        <div className="bg-black/70 border border-cyan-400/60 p-3 space-y-2">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <span className="text-cyan-300 uppercase text-[11px] font-bold">
-                                                    {activeTx.payment_method === "credit_card"
-                                                        ? "Pembayaran Kartu Visa / Mastercard (Langsung di Web)"
-                                                        : activeTx.payment_method === "virtual_account"
-                                                            ? `Pembayaran Virtual Account ${selectedBank.toUpperCase()} (Langsung di Web)`
-                                                            : activeTx.payment_method === "gopay"
-                                                                ? "Pembayaran GoPay (Langsung di Web)"
-                                                                : "Pembayaran QRIS (Langsung di Web)"}
-                                                </span>
-                                                {activeTx.payment_method === "credit_card" && (
-                                                    <span className="text-[11px] text-slate-300">
-                                                        Kartu Tes: <code className="text-amber-300">4811111111111114</code> | <code className="text-amber-300">12/30</code> | CVV <code className="text-amber-300">123</code> | OTP <code className="text-amber-300">112233</code>
-                                                    </span>
-                                                )}
-                                            </div>
+                                        <div className="bg-black/70 border border-cyan-400/60 p-2">
                                             <iframe
                                                 src={activeTx.snap_redirect_url}
-                                                title="Pembayaran Midtrans Terintegrasi"
+                                                title="Payment Checkout"
+                                                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                                                 className="w-full h-[500px] bg-white border border-white/20"
                                             />
                                         </div>
@@ -791,7 +775,9 @@ export default function ProfileView({
                                         </>
                                     )}
 
-                                    <p className="text-slate-200 leading-relaxed">{activeTx.payment_instruction}</p>
+                                    {!activeTx.snap_redirect_url && activeTx.payment_instruction && (
+                                        <p className="text-slate-200 leading-relaxed">{activeTx.payment_instruction}</p>
+                                    )}
                                 </div>
 
                                 {activeTx.status === "PENDING" ? (

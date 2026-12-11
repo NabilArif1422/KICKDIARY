@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import engine, Base
-from app.models import User, PlayerCache, ClubCache, ClubMatch, SubscriptionTransaction, RevokedToken, PasswordResetToken, EmailVerificationToken
+from app.models import User, PlayerCache, ClubCache, ClubMatch, SubscriptionTransaction, RevokedToken, PasswordResetToken, EmailVerificationToken, VideoScript
 from app.security import hash_password
 from app.routers import auth_router, match_router, story_router, admin_router, player_router, club_router, subscription_router
 

@@ -158,10 +158,25 @@ export default function PlayView({
         return () => clearTimeout(timer);
     }, [newMetricName, showMetricModal, selectedCatalogMetric]);
 
-    // --- STATE GENERATE FOOTBALL DIARY PEMAIN (UC-012) ---
+    // --- STATE GENERATE FOOTBALL DIARY PEMAIN (UC-012) & ULASAN 1 LAGA (MATCH SPOTLIGHT) ---
     const [diaryStyle, setDiaryStyle] = useState<"Dramatis" | "Formal" | "Santai">("Dramatis");
     const [diaryLanguage, setDiaryLanguage] = useState<"Indonesia" | "English">("Indonesia");
     const [generatingDiary, setGeneratingDiary] = useState(false);
+    const [refreshingPlayerStats, setRefreshingPlayerStats] = useState(false);
+    const [proStoryTab, setProStoryTab] = useState<"diary" | "spotlight">("diary");
+    const [spotOpponent, setSpotOpponent] = useState("");
+    const [spotVenue, setSpotVenue] = useState<"Home" | "Away">("Home");
+    const [spotCompetition, setSpotCompetition] = useState("Liga");
+    const [spotDate, setSpotDate] = useState(new Date().toISOString().split("T")[0]);
+    const [spotScoreTeam, setSpotScoreTeam] = useState("2");
+    const [spotScoreOpp, setSpotScoreOpp] = useState("1");
+    const [spotMinutes, setSpotMinutes] = useState("90");
+    const [spotGoals, setSpotGoals] = useState("1");
+    const [spotAssists, setSpotAssists] = useState("0");
+    const [spotMoment, setSpotMoment] = useState("");
+    const [spotStyle, setSpotStyle] = useState<"Formal" | "Dramatis" | "Santai">("Formal");
+    const [spotLanguage, setSpotLanguage] = useState<"Indonesia" | "English">("Indonesia");
+    const [generatingSpotlight, setGeneratingSpotlight] = useState(false);
 
     // --- STATE STUDIO KLUB / GENERATE CLUB STORY (UC-013 - PAKET TIM) ---
     const [showClubStudio, setShowClubStudio] = useState(false);
@@ -293,6 +308,7 @@ export default function PlayView({
             yellow_cards: Number(yellowCards || 0),
             red_cards: Number(redCards || 0),
             memorable_moment: memorableMoment,
+            narrative_language: storyLanguage,
             custom_metrics,
         };
 
@@ -483,12 +499,19 @@ export default function PlayView({
         }
     }
 
-    async function handleOpenPlayerProfile(playerId: number, seasonFilter: string = "all", shouldScroll: boolean = false) {
-        setLoadingPlayerProfile(true);
-        setShowInlineStatForm(false);
-        setInlineStatName("");
-        setInlineStatUnit(null);
-        setInlineStatValue("");
+    async function handleOpenPlayerProfile(
+        playerId: number,
+        seasonFilter: string = "all",
+        shouldScroll: boolean = false,
+        silent: boolean = false
+    ) {
+        if (!silent) {
+            setLoadingPlayerProfile(true);
+            setShowInlineStatForm(false);
+            setInlineStatName("");
+            setInlineStatUnit(null);
+            setInlineStatValue("");
+        }
         if (shouldScroll) {
             setTimeout(() => {
                 playerProfileRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -510,7 +533,9 @@ export default function PlayView({
                 "error"
             );
         } finally {
-            setLoadingPlayerProfile(false);
+            if (!silent) {
+                setLoadingPlayerProfile(false);
+            }
         }
     }
 
@@ -547,7 +572,7 @@ export default function PlayView({
                     : "Additional player stat saved!",
                 "success"
             );
-            await handleOpenPlayerProfile(selectedPlayerProfile.id, selectedPlayerSeason);
+            await handleOpenPlayerProfile(selectedPlayerProfile.id, selectedPlayerSeason, false, true);
         } catch (err) {
             onNotify(
                 err instanceof Error ? err.message : "Gagal menyimpan data tambahan.",
@@ -586,6 +611,80 @@ export default function PlayView({
             );
         } finally {
             setGeneratingDiary(false);
+        }
+    }
+
+    async function handleRefreshPlayerStats() {
+        if (!selectedPlayerProfile) return;
+        setRefreshingPlayerStats(true);
+        try {
+            const res = await apiFetch<{ updated?: boolean; message: string }>(
+                `/api/players/${selectedPlayerProfile.id}/refresh`,
+                { method: "POST" }
+            );
+            onNotify(res.message, res.updated === false ? "info" : "success");
+            if (res.updated !== false) {
+                await handleOpenPlayerProfile(selectedPlayerProfile.id, selectedPlayerSeason, false, true);
+            }
+        } catch (err) {
+            onNotify(
+                err instanceof Error
+                    ? err.message
+                    : lang === "id"
+                        ? "Gagal memperbarui statistik pemain."
+                        : "Failed to refresh player statistics.",
+                "error"
+            );
+        } finally {
+            setRefreshingPlayerStats(false);
+        }
+    }
+
+    async function handleGeneratePlayerSpotlight(e: React.FormEvent) {
+        e.preventDefault();
+        if (!selectedPlayerProfile) return;
+        const opp = spotOpponent.trim();
+        if (opp.length < 2) {
+            onNotify(lang === "id" ? "Nama tim lawan wajib diisi." : "Opponent team name is required.", "error");
+            return;
+        }
+        setGeneratingSpotlight(true);
+        try {
+            const story = await apiFetch<StoryItem>("/api/stories/player-match-spotlight", {
+                method: "POST",
+                body: JSON.stringify({
+                    player_id: selectedPlayerProfile.id,
+                    opponent: opp,
+                    venue: spotVenue,
+                    competition: spotCompetition.trim() || "Liga",
+                    match_date: spotDate || undefined,
+                    score_team: Number(spotScoreTeam || 0),
+                    score_opponent: Number(spotScoreOpp || 0),
+                    minutes_played: Number(spotMinutes || 90),
+                    goals: Number(spotGoals || 0),
+                    assists: Number(spotAssists || 0),
+                    key_moment: spotMoment.trim(),
+                    narrative_style: spotStyle,
+                    language: spotLanguage,
+                }),
+            });
+            onNotify(
+                lang === "id"
+                    ? `Ulasan 1 laga ${selectedPlayerProfile.name} vs ${opp} berhasil dibuat!`
+                    : `Match spotlight for ${selectedPlayerProfile.name} vs ${opp} generated!`,
+                "success"
+            );
+            setSpotOpponent("");
+            setSpotMoment("");
+            await onRefreshData();
+            onStoryCreated(story);
+        } catch (err) {
+            onNotify(
+                err instanceof Error ? err.message : "Gagal membuat ulasan 1 laga.",
+                "error"
+            );
+        } finally {
+            setGeneratingSpotlight(false);
         }
     }
 
@@ -823,14 +922,81 @@ export default function PlayView({
                                 </div>
                                 <div>
                                     <label className="block text-slate-300 font-semibold mb-1 uppercase">
-                                        {lang === "id" ? "Waktu" : "Time"}
+                                        {lang === "id" ? "Waktu Kick-Off" : "Kick-Off Time"}
                                     </label>
-                                    <input
-                                        type="time"
-                                        value={matchTime}
-                                        onChange={(e) => setMatchTime(e.target.value)}
-                                        className="w-full bg-black/60 border border-white/20 text-white px-2.5 py-2 focus:border-amber-400"
-                                    />
+                                    {(() => {
+                                        const [rawH, rawM] = (matchTime || "15:30").split(":");
+                                        const h24 = Math.min(23, Math.max(0, Number(rawH) || 0));
+                                        const mmVal = (rawM || "30").padStart(2, "0");
+                                        if (lang === "id") {
+                                            return (
+                                                <div className="flex items-center bg-black/60 border border-white/20 focus-within:border-amber-400 px-2">
+                                                    <select
+                                                        aria-label="Jam"
+                                                        value={String(h24).padStart(2, "0")}
+                                                        onChange={(e) => setMatchTime(`${e.target.value}:${mmVal}`)}
+                                                        className="flex-1 bg-transparent text-white py-2 text-center font-semibold focus:outline-none cursor-pointer"
+                                                    >
+                                                        {Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0")).map((hh) => (
+                                                            <option key={hh} value={hh} className="bg-slate-900 text-white">{hh}</option>
+                                                        ))}
+                                                    </select>
+                                                    <span className="text-amber-300 font-bold px-1">:</span>
+                                                    <select
+                                                        aria-label="Menit"
+                                                        value={mmVal}
+                                                        onChange={(e) => setMatchTime(`${String(h24).padStart(2, "0")}:${e.target.value}`)}
+                                                        className="flex-1 bg-transparent text-white py-2 text-center font-semibold focus:outline-none cursor-pointer"
+                                                    >
+                                                        {Array.from({ length: 60 }, (_, m) => String(m).padStart(2, "0")).map((mm) => (
+                                                            <option key={mm} value={mm} className="bg-slate-900 text-white">{mm}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            );
+                                        }
+                                        const period = h24 >= 12 ? "PM" : "AM";
+                                        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+                                        const setEnTime = (nextH12: number, nextMm: string, nextPeriod: string) => {
+                                            let converted = nextH12 % 12;
+                                            if (nextPeriod === "PM") converted += 12;
+                                            setMatchTime(`${String(converted).padStart(2, "0")}:${nextMm}`);
+                                        };
+                                        return (
+                                            <div className="flex items-center bg-black/60 border border-white/20 focus-within:border-amber-400 px-1.5">
+                                                <select
+                                                    aria-label="Hour"
+                                                    value={String(h12).padStart(2, "0")}
+                                                    onChange={(e) => setEnTime(Number(e.target.value), mmVal, period)}
+                                                    className="flex-1 bg-transparent text-white py-2 text-center font-semibold focus:outline-none cursor-pointer"
+                                                >
+                                                    {Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")).map((hh) => (
+                                                        <option key={hh} value={hh} className="bg-slate-900 text-white">{hh}</option>
+                                                    ))}
+                                                </select>
+                                                <span className="text-amber-300 font-bold px-0.5">:</span>
+                                                <select
+                                                    aria-label="Minute"
+                                                    value={mmVal}
+                                                    onChange={(e) => setEnTime(h12, e.target.value, period)}
+                                                    className="flex-1 bg-transparent text-white py-2 text-center font-semibold focus:outline-none cursor-pointer"
+                                                >
+                                                    {Array.from({ length: 60 }, (_, m) => String(m).padStart(2, "0")).map((mm) => (
+                                                        <option key={mm} value={mm} className="bg-slate-900 text-white">{mm}</option>
+                                                    ))}
+                                                </select>
+                                                <select
+                                                    aria-label="AM/PM"
+                                                    value={period}
+                                                    onChange={(e) => setEnTime(h12, mmVal, e.target.value)}
+                                                    className="bg-transparent text-amber-300 py-2 pl-1 font-bold focus:outline-none cursor-pointer"
+                                                >
+                                                    <option value="AM" className="bg-slate-900 text-white">AM</option>
+                                                    <option value="PM" className="bg-slate-900 text-white">PM</option>
+                                                </select>
+                                            </div>
+                                        );
+                                    })()}
                                 </div>
                             </div>
 
@@ -1118,9 +1284,9 @@ export default function PlayView({
                                     }
                                     className="bg-black/70 border border-white/20 text-white px-2 py-1"
                                 >
-                                    <option value="Dramatis">Dramatis</option>
+                                    <option value="Dramatis">{lang === "id" ? "Dramatis" : "Dramatic"}</option>
                                     <option value="Formal">Formal</option>
-                                    <option value="Santai">Santai</option>
+                                    <option value="Santai">{lang === "id" ? "Santai" : "Casual"}</option>
                                 </select>
                                 <select
                                     value={storyLanguage}
@@ -1169,7 +1335,7 @@ export default function PlayView({
                                                             {m.team_name || "Tim"} {m.score_home} - {m.score_away} {m.opponent}
                                                         </div>
                                                         <div className="text-xs text-slate-300 tabular-nums">
-                                                            {m.match_date} • {m.goals} Gol • {m.assists} Assist • {m.minutes_played} Menit
+                                                            {m.match_date} • {m.goals} {lang === "id" ? "Gol" : "Goals"} • {m.assists} {lang === "id" ? "Assist" : "Assists"} • {m.minutes_played} {lang === "id" ? "Menit" : "Min"}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1248,28 +1414,28 @@ export default function PlayView({
                             <input
                                 type="text"
                                 required
-                                placeholder="Nama Klub (mis. FC Barcelona / Garuda Nusantara FC)"
+                                placeholder={lang === "id" ? "Nama Klub (mis. FC Barcelona / Garuda Nusantara FC)" : "Club Name (e.g. FC Barcelona / Arsenal FC)"}
                                 value={newClubName}
                                 onChange={(e) => setNewClubName(e.target.value)}
                                 className="bg-black/70 border border-white/20 text-white px-3 py-2"
                             />
                             <input
                                 type="text"
-                                placeholder="Liga / Kompetisi (mis. La Liga / Liga 1)"
+                                placeholder={lang === "id" ? "Liga / Kompetisi (mis. La Liga / Liga 1)" : "League / Competition (e.g. Premier League / La Liga)"}
                                 value={newClubLeague}
                                 onChange={(e) => setNewClubLeague(e.target.value)}
                                 className="bg-black/70 border border-white/20 text-white px-3 py-2"
                             />
                             <input
                                 type="text"
-                                placeholder="Rekor Musim (mis. 38 Laga | 28M 5S 5K | 89 Gol)"
+                                placeholder={lang === "id" ? "Rekor Musim (mis. 38 Laga | 28M 5S 5K | 89 Gol)" : "Season Record (e.g. 38 Matches | 28W 5D 5L | 89 Goals)"}
                                 value={newClubRecord}
                                 onChange={(e) => setNewClubRecord(e.target.value)}
                                 className="sm:col-span-2 bg-black/70 border border-white/20 text-white px-3 py-2"
                             />
                             <textarea
                                 rows={2}
-                                placeholder="Ringkasan perjalanan / momen penting klub musim ini..."
+                                placeholder={lang === "id" ? "Ringkasan perjalanan / momen penting klub musim ini..." : "Summary of the club's season journey / key moments..."}
                                 value={newClubHistory}
                                 onChange={(e) => setNewClubHistory(e.target.value)}
                                 className="sm:col-span-2 bg-black/70 border border-white/20 text-white px-3 py-2 resize-none"
@@ -1280,14 +1446,16 @@ export default function PlayView({
                                     onClick={() => setShowAddClubForm(false)}
                                     className="px-4 py-1.5 bg-white/10 text-white font-fifa uppercase"
                                 >
-                                    Batal
+                                    {lang === "id" ? "Batal" : "Cancel"}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={savingClub}
                                     className="px-5 py-1.5 bg-emerald-500 text-slate-950 font-fifa font-bold uppercase"
                                 >
-                                    {savingClub ? "MENYIMPAN..." : "SIMPAN DATA KLUB"}
+                                    {savingClub
+                                        ? lang === "id" ? "MENYIMPAN..." : "SAVING..."
+                                        : lang === "id" ? "SIMPAN DATA KLUB" : "SAVE CLUB DATA"}
                                 </button>
                             </div>
                         </form>
@@ -1354,12 +1522,12 @@ export default function PlayView({
                                 </p>
                                 {selectedClub.trophies && (
                                     <p className="text-xs text-amber-300 mt-1">
-                                        <strong>Trofi:</strong> {selectedClub.trophies}
+                                        <strong>{lang === "id" ? "Trofi:" : "Trophies:"}</strong> {selectedClub.trophies}
                                     </p>
                                 )}
                                 {selectedClub.season_record && (
                                     <p className="text-xs text-cyan-300 mt-1">
-                                        <strong>Rekor Musim:</strong> {selectedClub.season_record}
+                                        <strong>{lang === "id" ? "Rekor Musim:" : "Season Record:"}</strong> {selectedClub.season_record}
                                     </p>
                                 )}
                             </div>
@@ -1367,7 +1535,7 @@ export default function PlayView({
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                                 <div>
                                     <label className="block text-slate-400 uppercase font-semibold mb-1">
-                                        Musim / Periode
+                                        {lang === "id" ? "Musim / Periode" : "Season / Period"}
                                     </label>
                                     <input
                                         type="text"
@@ -1378,7 +1546,7 @@ export default function PlayView({
                                 </div>
                                 <div>
                                     <label className="block text-slate-400 uppercase font-semibold mb-1">
-                                        Gaya Narasi
+                                        {lang === "id" ? "Gaya Narasi" : "Narrative Style"}
                                     </label>
                                     <select
                                         value={clubStyle}
@@ -1387,14 +1555,14 @@ export default function PlayView({
                                         }
                                         className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
                                     >
-                                        <option value="Formal">Formal (Jurnalistik)</option>
-                                        <option value="Dramatis">Dramatis (Rekap Video)</option>
-                                        <option value="Santai">Santai (Media Sosial)</option>
+                                        <option value="Formal">{lang === "id" ? "Formal (Jurnalistik)" : "Formal (Journalistic)"}</option>
+                                        <option value="Dramatis">{lang === "id" ? "Dramatis (Rekap Video)" : "Dramatic (Video Recap)"}</option>
+                                        <option value="Santai">{lang === "id" ? "Santai (Media Sosial)" : "Casual (Social Media)"}</option>
                                     </select>
                                 </div>
                                 <div>
                                     <label className="block text-slate-400 uppercase font-semibold mb-1">
-                                        Bahasa
+                                        {lang === "id" ? "Bahasa" : "Language"}
                                     </label>
                                     <select
                                         value={clubLanguage}
@@ -1434,7 +1602,7 @@ export default function PlayView({
                                     <input
                                         type="text"
                                         required
-                                        placeholder="Lawan Klub (mis. Real Madrid)"
+                                        placeholder={lang === "id" ? "Lawan Klub (mis. Real Madrid)" : "Opponent Club (e.g. Real Madrid)"}
                                         value={clubMatchOpponent}
                                         onChange={(e) => setClubMatchOpponent(e.target.value)}
                                         className="bg-black/70 border border-white/20 text-white px-2 py-1.5"
@@ -1442,7 +1610,7 @@ export default function PlayView({
                                     <input
                                         type="text"
                                         inputMode="numeric"
-                                        placeholder="Skor Klub"
+                                        placeholder={lang === "id" ? "Skor Klub" : "Club Score"}
                                         value={clubMatchScoreHome}
                                         onChange={(e) => setClubMatchScoreHome(sanitizeIntInput(e.target.value))}
                                         className="bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center"
@@ -1450,7 +1618,7 @@ export default function PlayView({
                                     <input
                                         type="text"
                                         inputMode="numeric"
-                                        placeholder="Skor Lawan"
+                                        placeholder={lang === "id" ? "Skor Lawan" : "Opp. Score"}
                                         value={clubMatchScoreAway}
                                         onChange={(e) => setClubMatchScoreAway(sanitizeIntInput(e.target.value))}
                                         className="bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center"
@@ -1460,7 +1628,7 @@ export default function PlayView({
                                         disabled={savingClubMatch}
                                         className="bg-cyan-400 hover:bg-white text-slate-950 font-fifa font-bold uppercase py-1.5"
                                     >
-                                        {savingClubMatch ? "..." : "+ Catat Laga"}
+                                        {savingClubMatch ? "..." : lang === "id" ? "+ Catat Laga" : "+ Log Match"}
                                     </button>
                                 </form>
                                 {clubMatches.length > 0 && (
@@ -1677,7 +1845,7 @@ export default function PlayView({
                                         </span>
                                         <span className="text-xs text-slate-300">
                                             {selectedPlayerProfile.club || "-"} • {selectedPlayerProfile.nationality || "-"}
-                                            {selectedPlayerProfile.age ? ` • ${selectedPlayerProfile.age} Thn` : ""}
+                                            {selectedPlayerProfile.age ? ` • ${selectedPlayerProfile.age} ${lang === "id" ? "Thn" : "Yrs"}` : ""}
                                         </span>
                                     </div>
                                     <h3 className="font-fifa font-bold text-3xl text-white uppercase tracking-wide">
@@ -1698,6 +1866,18 @@ export default function PlayView({
                                                     : "Unavailable"}
                                         </span>
                                     </div>
+
+                                    <button
+                                        type="button"
+                                        disabled={refreshingPlayerStats}
+                                        onClick={handleRefreshPlayerStats}
+                                        title={lang === "id" ? "Tarik statistik terbaru untuk semua pengguna (auto-refresh tiap 3 hari)" : "Pull latest official stats for all users (auto-refreshes every 3 days)"}
+                                        className="px-3 py-2 bg-cyan-500/20 hover:bg-cyan-400 text-cyan-200 hover:text-slate-950 border border-cyan-400/50 font-fifa font-bold text-xs uppercase disabled:opacity-50"
+                                    >
+                                        {refreshingPlayerStats
+                                            ? lang === "id" ? "MEMPERBARUI..." : "REFRESHING..."
+                                            : lang === "id" ? "↻ Perbarui Statistik" : "↻ Refresh Stats"}
+                                    </button>
 
                                     <button
                                         type="button"
@@ -1731,7 +1911,7 @@ export default function PlayView({
                                     <select
                                         value={selectedPlayerSeason}
                                         onChange={(e) =>
-                                            handleOpenPlayerProfile(selectedPlayerProfile.id, e.target.value)
+                                            handleOpenPlayerProfile(selectedPlayerProfile.id, e.target.value, false, true)
                                         }
                                         className="bg-black/80 border border-amber-400/50 text-white px-3 py-1.5 font-semibold"
                                     >
@@ -1747,44 +1927,96 @@ export default function PlayView({
                                 </div>
                             </div>
 
-                            {/* TABEL STATISTIK PER MUSIM */}
-                            {selectedPlayerProfile.season_stats.length > 0 ? (
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-xs border-collapse">
-                                        <thead>
-                                            <tr className="bg-white/10 text-amber-300 font-fifa uppercase tracking-wider">
-                                                <th className="p-2.5">Musim</th>
-                                                <th className="p-2.5">Klub</th>
-                                                <th className="p-2.5 text-center">Laga</th>
-                                                <th className="p-2.5 text-center">Gol</th>
-                                                <th className="p-2.5 text-center">Assist</th>
-                                                <th className="p-2.5 text-center">xG</th>
-                                                <th className="p-2.5 text-center">xA</th>
-                                                <th className="p-2.5 text-center">Rating</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {selectedPlayerProfile.season_stats.map((st) => (
-                                                <tr
-                                                    key={st.season}
-                                                    className="border-b border-white/10 hover:bg-white/5 text-slate-200"
-                                                >
-                                                    <td className="p-2.5 font-bold text-white">{st.season}</td>
-                                                    <td className="p-2.5">{st.club || selectedPlayerProfile.club || "-"}</td>
-                                                    <td className="p-2.5 text-center tabular-nums">{st.appearances}</td>
-                                                    <td className="p-2.5 text-center font-bold text-amber-300 tabular-nums">{st.goals}</td>
-                                                    <td className="p-2.5 text-center tabular-nums">{st.assists}</td>
-                                                    <td className="p-2.5 text-center tabular-nums">{st.xg ?? "-"}</td>
-                                                    <td className="p-2.5 text-center tabular-nums">{st.xa ?? "-"}</td>
-                                                    <td className="p-2.5 text-center font-bold text-emerald-300 tabular-nums">
-                                                        {st.rating ? st.rating.toFixed(2) : "-"}
-                                                    </td>
+                            {/* TABEL STATISTIK PER MUSIM (ADAPTIVE COLUMNS SESUAI DATA API & POSISI PEMAIN) */}
+                            {selectedPlayerProfile.season_stats.length > 0 ? (() => {
+                                const statsRows = selectedPlayerProfile.season_stats;
+                                const posLow = (selectedPlayerProfile.position || "").toLowerCase();
+                                const isGK = posLow.includes("goalkeeper") || posLow === "gk" || posLow.includes("kiper");
+
+                                const hasMinutes = statsRows.some((s) => (s.minutes ?? 0) > 0);
+                                const hasCards = statsRows.some((s) => (s.yellow_cards ?? 0) > 0 || (s.red_cards ?? 0) > 0);
+                                const hasSaves = statsRows.some((s) => (s.saves ?? 0) > 0);
+                                const hasCleanSheets = isGK && statsRows.some((s) => s.clean_sheets !== null && s.clean_sheets !== undefined);
+                                const hasConceded = isGK && statsRows.some((s) => s.goals_conceded !== null && s.goals_conceded !== undefined);
+                                const hasKeyPasses = statsRows.some((s) => (s.key_passes ?? 0) > 0);
+                                const hasTackles = statsRows.some((s) => (s.tackles ?? 0) > 0);
+                                const hasInterceptions = statsRows.some((s) => (s.interceptions ?? 0) > 0);
+                                const hasShotsOn = statsRows.some((s) => (s.shots_on_target ?? 0) > 0);
+                                const hasDribbles = statsRows.some((s) => (s.dribbles_success ?? 0) > 0);
+                                const hasXg = statsRows.some((s) => s.xg !== null && s.xg !== undefined);
+                                const hasXa = statsRows.some((s) => s.xa !== null && s.xa !== undefined);
+                                const hasRating = statsRows.some((s) => s.rating !== null && s.rating !== undefined);
+
+                                return (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-xs border-collapse whitespace-nowrap">
+                                            <thead>
+                                                <tr className="bg-white/10 text-amber-300 font-fifa uppercase tracking-wider">
+                                                    <th className="p-2.5">{lang === "id" ? "Musim" : "Season"}</th>
+                                                    <th className="p-2.5">{lang === "id" ? "Klub" : "Club"}</th>
+                                                    <th className="p-2.5 text-center">{lang === "id" ? "Laga" : "Matches"}</th>
+                                                    <th className="p-2.5 text-center">{lang === "id" ? "Gol" : "Goals"}</th>
+                                                    <th className="p-2.5 text-center">{lang === "id" ? "Assist" : "Assists"}</th>
+                                                    {hasSaves && <th className="p-2.5 text-center">{lang === "id" ? "Saves" : "Saves"}</th>}
+                                                    {hasCleanSheets && <th className="p-2.5 text-center">Clean Sheets</th>}
+                                                    {hasConceded && <th className="p-2.5 text-center">{lang === "id" ? "Kebobolan" : "Conceded"}</th>}
+                                                    {hasKeyPasses && <th className="p-2.5 text-center">Key Passes</th>}
+                                                    {hasTackles && <th className="p-2.5 text-center">{lang === "id" ? "Tekel" : "Tackles"}</th>}
+                                                    {hasInterceptions && <th className="p-2.5 text-center">{lang === "id" ? "Intersep" : "Intercept"}</th>}
+                                                    {hasShotsOn && <th className="p-2.5 text-center">Shots On</th>}
+                                                    {hasDribbles && <th className="p-2.5 text-center">{lang === "id" ? "Dribel" : "Dribbles"}</th>}
+                                                    {hasCards && <th className="p-2.5 text-center">{lang === "id" ? "Kartu (K/M)" : "Cards (Y/R)"}</th>}
+                                                    {hasMinutes && <th className="p-2.5 text-center">{lang === "id" ? "Menit" : "Minutes"}</th>}
+                                                    {hasXg && <th className="p-2.5 text-center">xG</th>}
+                                                    {hasXa && <th className="p-2.5 text-center">xA</th>}
+                                                    {hasRating && <th className="p-2.5 text-center">Rating</th>}
                                                 </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            ) : (
+                                            </thead>
+                                            <tbody>
+                                                {statsRows.map((st) => (
+                                                    <tr
+                                                        key={st.season}
+                                                        className="border-b border-white/10 hover:bg-white/5 text-slate-200"
+                                                    >
+                                                        <td className="p-2.5 font-bold text-white">{st.season}</td>
+                                                        <td className="p-2.5">{st.club || selectedPlayerProfile.club || "-"}</td>
+                                                        <td className="p-2.5 text-center tabular-nums">{st.appearances}</td>
+                                                        <td className="p-2.5 text-center font-bold text-amber-300 tabular-nums">{st.goals}</td>
+                                                        <td className="p-2.5 text-center tabular-nums">{st.assists}</td>
+                                                        {hasSaves && <td className="p-2.5 text-center text-cyan-300 font-bold tabular-nums">{st.saves ?? "-"}</td>}
+                                                        {hasCleanSheets && <td className="p-2.5 text-center text-emerald-300 font-bold tabular-nums">{st.clean_sheets ?? "-"}</td>}
+                                                        {hasConceded && <td className="p-2.5 text-center tabular-nums">{st.goals_conceded ?? "-"}</td>}
+                                                        {hasKeyPasses && <td className="p-2.5 text-center text-cyan-300 tabular-nums">{st.key_passes ?? "-"}</td>}
+                                                        {hasTackles && <td className="p-2.5 text-center tabular-nums">{st.tackles ?? "-"}</td>}
+                                                        {hasInterceptions && <td className="p-2.5 text-center tabular-nums">{st.interceptions ?? "-"}</td>}
+                                                        {hasShotsOn && <td className="p-2.5 text-center tabular-nums">{st.shots_on_target ?? "-"}</td>}
+                                                        {hasDribbles && <td className="p-2.5 text-center tabular-nums">{st.dribbles_success ?? "-"}</td>}
+                                                        {hasCards && (
+                                                            <td className="p-2.5 text-center tabular-nums">
+                                                                <span className="text-amber-300">{st.yellow_cards ?? 0}</span>
+                                                                <span className="text-slate-500">/</span>
+                                                                <span className="text-rose-400">{st.red_cards ?? 0}</span>
+                                                            </td>
+                                                        )}
+                                                        {hasMinutes && (
+                                                            <td className="p-2.5 text-center tabular-nums">
+                                                                {st.minutes ? st.minutes.toLocaleString("id-ID") : "-"}
+                                                            </td>
+                                                        )}
+                                                        {hasXg && <td className="p-2.5 text-center tabular-nums">{st.xg ?? "-"}</td>}
+                                                        {hasXa && <td className="p-2.5 text-center tabular-nums">{st.xa ?? "-"}</td>}
+                                                        {hasRating && (
+                                                            <td className="p-2.5 text-center font-bold text-emerald-300 tabular-nums">
+                                                                {st.rating ? st.rating.toFixed(2) : "-"}
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                );
+                            })() : (
                                 <div className="p-4 bg-black/40 border border-dashed border-white/20 text-xs text-slate-300 flex items-center justify-between">
                                     <span>
                                         {lang === "id"
@@ -1934,72 +2166,194 @@ export default function PlayView({
                                 )}
                             </div>
 
-                            {/* PANEL GENERATE FOOTBALL DIARY AI (UC-012) */}
+                            {/* PANEL GENERATE FOOTBALL DIARY (UC-012) & ULASAN 1 LAGA (MATCH SPOTLIGHT) */}
                             <div className="pt-4 border-t border-white/15 bg-black/40 p-4 space-y-3">
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <div>
-                                        <h5 className="font-fifa font-bold text-lg text-amber-300 uppercase">
-                                            {lang === "id"
-                                                ? "GENERATE FOOTBALL DIARY PEMAIN"
-                                                : "GENERATE PLAYER FOOTBALL DIARY"}
-                                        </h5>
-                                        <p className="text-xs text-slate-300">
-                                            {lang === "id"
-                                                ? "Ubah profil, statistik per musim, dan data tambahan manual pemain ini menjadi narasi perjalanan karir."
-                                                : "Turn this player's profile, season stats, and custom stats into a career narrative."}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                                    <div>
-                                        <label className="block text-slate-400 uppercase font-semibold mb-1">
-                                            {lang === "id" ? "Gaya Narasi" : "Narrative Style"}
-                                        </label>
-                                        <select
-                                            value={diaryStyle}
-                                            onChange={(e) =>
-                                                setDiaryStyle(e.target.value as "Dramatis" | "Formal" | "Santai")
-                                            }
-                                            className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
-                                        >
-                                            <option value="Dramatis">Dramatis</option>
-                                            <option value="Formal">Formal</option>
-                                            <option value="Santai">Santai</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label className="block text-slate-400 uppercase font-semibold mb-1">
-                                            {lang === "id" ? "Bahasa Story" : "Story Language"}
-                                        </label>
-                                        <select
-                                            value={diaryLanguage}
-                                            onChange={(e) =>
-                                                setDiaryLanguage(e.target.value as "Indonesia" | "English")
-                                            }
-                                            className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
-                                        >
-                                            <option value="Indonesia">Indonesia</option>
-                                            <option value="English">English</option>
-                                        </select>
-                                    </div>
-                                    <div className="flex items-end">
+                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                                    <div className="flex gap-2">
                                         <button
                                             type="button"
-                                            onClick={handleGenerateFootballDiary}
-                                            disabled={generatingDiary}
-                                            className="w-full py-2 bg-amber-400 hover:bg-white text-slate-950 font-fifa font-bold text-sm uppercase tracking-wider disabled:opacity-60"
+                                            onClick={() => setProStoryTab("diary")}
+                                            className={`px-3 py-1.5 font-fifa font-bold text-xs uppercase border ${
+                                                proStoryTab === "diary"
+                                                    ? "bg-amber-400 text-slate-950 border-amber-300"
+                                                    : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/15"
+                                            }`}
                                         >
-                                            {generatingDiary
-                                                ? lang === "id"
-                                                    ? "MEMPROSES..."
-                                                    : "GENERATING..."
-                                                : lang === "id"
-                                                    ? "GENERATE FOOTBALL DIARY"
-                                                    : "GENERATE FOOTBALL DIARY"}
+                                            {lang === "id" ? "Football Diary (Rekap Musim)" : "Football Diary (Season)"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setProStoryTab("spotlight")}
+                                            className={`px-3 py-1.5 font-fifa font-bold text-xs uppercase border ${
+                                                proStoryTab === "spotlight"
+                                                    ? "bg-cyan-400 text-slate-950 border-cyan-300"
+                                                    : "bg-white/5 text-slate-200 border-white/15 hover:bg-white/15"
+                                            }`}
+                                        >
+                                            {lang === "id" ? "Ulasan 1 Laga (Match Spotlight)" : "Single-Match Spotlight"}
                                         </button>
                                     </div>
                                 </div>
+
+                                {proStoryTab === "diary" ? (
+                                    <>
+                                        <div>
+                                            <h5 className="font-fifa font-bold text-lg text-amber-300 uppercase">
+                                                {lang === "id"
+                                                    ? "GENERATE FOOTBALL DIARY PEMAIN"
+                                                    : "GENERATE PLAYER FOOTBALL DIARY"}
+                                            </h5>
+                                            <p className="text-xs text-slate-300">
+                                                {lang === "id"
+                                                    ? "Ubah profil, statistik per musim, dan data tambahan manual pemain ini menjadi narasi perjalanan karir."
+                                                    : "Turn this player's profile, season stats, and custom stats into a career narrative."}
+                                            </p>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                                            <div>
+                                                <label className="block text-slate-400 uppercase font-semibold mb-1">
+                                                    {lang === "id" ? "Gaya Narasi" : "Narrative Style"}
+                                                </label>
+                                                <select
+                                                    value={diaryStyle}
+                                                    onChange={(e) =>
+                                                        setDiaryStyle(e.target.value as "Dramatis" | "Formal" | "Santai")
+                                                    }
+                                                    className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
+                                                >
+                                                    <option value="Dramatis">{lang === "id" ? "Dramatis" : "Dramatic"}</option>
+                                                    <option value="Formal">Formal</option>
+                                                    <option value="Santai">{lang === "id" ? "Santai" : "Casual"}</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-400 uppercase font-semibold mb-1">
+                                                    {lang === "id" ? "Bahasa Story" : "Story Language"}
+                                                </label>
+                                                <select
+                                                    value={diaryLanguage}
+                                                    onChange={(e) =>
+                                                        setDiaryLanguage(e.target.value as "Indonesia" | "English")
+                                                    }
+                                                    className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
+                                                >
+                                                    <option value="Indonesia">Indonesia</option>
+                                                    <option value="English">English</option>
+                                                </select>
+                                            </div>
+                                            <div className="flex items-end">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleGenerateFootballDiary}
+                                                    disabled={generatingDiary}
+                                                    className="w-full py-2 bg-amber-400 hover:bg-white text-slate-950 font-fifa font-bold text-sm uppercase tracking-wider disabled:opacity-60"
+                                                >
+                                                    {generatingDiary
+                                                        ? lang === "id"
+                                                            ? "MEMPROSES..."
+                                                            : "GENERATING..."
+                                                        : "GENERATE FOOTBALL DIARY"}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <form onSubmit={handleGeneratePlayerSpotlight} className="space-y-3 text-xs">
+                                        <div>
+                                            <h5 className="font-fifa font-bold text-lg text-cyan-300 uppercase">
+                                                {lang === "id"
+                                                    ? `ULASAN CEPAT 1 LAGA — ${selectedPlayerProfile.name}`
+                                                    : `SINGLE-MATCH SPOTLIGHT — ${selectedPlayerProfile.name}`}
+                                            </h5>
+                                            <p className="text-xs text-slate-300">
+                                                {lang === "id"
+                                                    ? "Khusus media & kreator: buat berita/ulasan performa pemain ini pada 1 pertandingan spesifik tanpa mengubah statistik musim resminya."
+                                                    : "Built for media & creators: write a fast post-match performance report for 1 specific match without altering official season stats."}
+                                            </p>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                            <input
+                                                type="text"
+                                                required
+                                                placeholder={lang === "id" ? "Lawan (mis. Real Madrid)" : "Opponent (e.g. Real Madrid)"}
+                                                value={spotOpponent}
+                                                onChange={(e) => setSpotOpponent(e.target.value)}
+                                                className="bg-black/70 border border-white/20 text-white px-3 py-2"
+                                            />
+                                            <select
+                                                value={spotVenue}
+                                                onChange={(e) => setSpotVenue(e.target.value as "Home" | "Away")}
+                                                className="bg-black/70 border border-white/20 text-white px-3 py-2"
+                                            >
+                                                <option value="Home">{lang === "id" ? "Kandang (Home)" : "Home Match"}</option>
+                                                <option value="Away">{lang === "id" ? "Tandang (Away)" : "Away Match"}</option>
+                                            </select>
+                                            <input
+                                                type="text"
+                                                placeholder={lang === "id" ? "Kompetisi (mis. LaLiga / UCL)" : "Competition (e.g. LaLiga / UCL)"}
+                                                value={spotCompetition}
+                                                onChange={(e) => setSpotCompetition(e.target.value)}
+                                                className="bg-black/70 border border-white/20 text-white px-3 py-2"
+                                            />
+                                            <input
+                                                type="date"
+                                                value={spotDate}
+                                                onChange={(e) => setSpotDate(e.target.value)}
+                                                className="bg-black/70 border border-white/20 text-white px-3 py-2"
+                                            />
+                                        </div>
+                                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                            <div>
+                                                <label className="block text-[10px] text-slate-400 uppercase mb-0.5">{lang === "id" ? "Skor Klub" : "Club Score"}</label>
+                                                <input type="text" inputMode="numeric" value={spotScoreTeam} onChange={(e) => setSpotScoreTeam(sanitizeIntInput(e.target.value))} className="w-full bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-slate-400 uppercase mb-0.5">{lang === "id" ? "Skor Lawan" : "Opp Score"}</label>
+                                                <input type="text" inputMode="numeric" value={spotScoreOpp} onChange={(e) => setSpotScoreOpp(sanitizeIntInput(e.target.value))} className="w-full bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-slate-400 uppercase mb-0.5">{lang === "id" ? "Menit" : "Minutes"}</label>
+                                                <input type="text" inputMode="numeric" value={spotMinutes} onChange={(e) => setSpotMinutes(sanitizeIntInput(e.target.value))} className="w-full bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-slate-400 uppercase mb-0.5">{lang === "id" ? "Gol" : "Goals"}</label>
+                                                <input type="text" inputMode="numeric" value={spotGoals} onChange={(e) => setSpotGoals(sanitizeIntInput(e.target.value))} className="w-full bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-slate-400 uppercase mb-0.5">{lang === "id" ? "Assist" : "Assists"}</label>
+                                                <input type="text" inputMode="numeric" value={spotAssists} onChange={(e) => setSpotAssists(sanitizeIntInput(e.target.value))} className="w-full bg-black/70 border border-white/20 text-white px-2 py-1.5 text-center" />
+                                            </div>
+                                        </div>
+                                        <input
+                                            type="text"
+                                            placeholder={lang === "id" ? "Momen kunci di laga ini (opsional, mis. umpan terobosan menit 82)..." : "Key match moment (optional, e.g. 82nd-min through ball)..."}
+                                            value={spotMoment}
+                                            onChange={(e) => setSpotMoment(e.target.value)}
+                                            className="w-full bg-black/70 border border-white/20 text-white px-3 py-2"
+                                        />
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <select value={spotStyle} onChange={(e) => setSpotStyle(e.target.value as "Formal" | "Dramatis" | "Santai")} className="bg-black/70 border border-white/20 text-white px-3 py-2">
+                                                <option value="Formal">{lang === "id" ? "Formal (Berita Media)" : "Formal (News Article)"}</option>
+                                                <option value="Dramatis">{lang === "id" ? "Dramatis (Sorotan Laga)" : "Dramatic (Match Highlight)"}</option>
+                                                <option value="Santai">{lang === "id" ? "Santai (Media Sosial)" : "Casual (Social Media)"}</option>
+                                            </select>
+                                            <select value={spotLanguage} onChange={(e) => setSpotLanguage(e.target.value as "Indonesia" | "English")} className="bg-black/70 border border-white/20 text-white px-3 py-2">
+                                                <option value="Indonesia">Indonesia</option>
+                                                <option value="English">English</option>
+                                            </select>
+                                            <button
+                                                type="submit"
+                                                disabled={generatingSpotlight}
+                                                className="py-2 bg-cyan-400 hover:bg-white text-slate-950 font-fifa font-bold text-sm uppercase tracking-wider disabled:opacity-60"
+                                            >
+                                                {generatingSpotlight
+                                                    ? lang === "id" ? "MEMPROSES..." : "GENERATING..."
+                                                    : lang === "id" ? "BUAT ULASAN 1 LAGA" : "GENERATE SPOTLIGHT"}
+                                            </button>
+                                        </div>
+                                    </form>
+                                )}
                             </div>
                         </div>
                     )}

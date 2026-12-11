@@ -301,3 +301,157 @@ def validate_and_resolve_football_metric(raw_name: str) -> Dict[str, Any]:
         "suggestions": suggest_football_metrics(clean, limit=4),
         "reason": f"'{clean}' bukan istilah statistik sepakbola yang valid. Pilih dari rekomendasi statistik resmi.",
     }
+
+
+
+_CLUB_ACRONYMS = {"fc", "sc", "ac", "as", "cf", "rb", "ps", "psg", "afc", "cfc", "bk", "fk", "sk", "ss", "cd", "ud", "rc", "sv", "tsg", "vfb", "vfl"}
+
+
+def format_club_name(raw_name: str | None) -> str:
+    """Memastikan setiap kata nama klub diawali huruf kapital (Title Case) dengan menjaga singkatan klub (FC, AC, PSG, dll.)."""
+    clean = re.sub(r"\s+", " ", (raw_name or "").strip())
+    if not clean:
+        return ""
+    words = []
+    for w in clean.split(" "):
+        low = w.lower()
+        if low in _CLUB_ACRONYMS:
+            words.append(low.upper())
+        elif len(w) > 1:
+            words.append(w[0].upper() + w[1:])
+        else:
+            words.append(w.upper())
+    return " ".join(words)
+
+
+def _normalize_club_core(name: str | None) -> str:
+    """Menormalisasi nama klub untuk cek kesamaan (mengabaikan prefiks/sufiks FC/CF/AC/SC)."""
+    clean = re.sub(r"[^a-z0-9\s]", " ", (name or "").lower())
+    tokens = [t for t in clean.split() if t and t not in _CLUB_ACRONYMS]
+    return " ".join(tokens) or clean.strip()
+
+
+def is_same_club(club_a: str | None, club_b: str | None) -> bool:
+    """Mengecek apakah dua nama klub merujuk pada tim yang sama (mis. 'FC Barcelona' vs 'barcelona')."""
+    if not club_a or not club_b:
+        return False
+    a_full = re.sub(r"\s+", " ", club_a.strip().lower())
+    b_full = re.sub(r"\s+", " ", club_b.strip().lower())
+    if a_full == b_full:
+        return True
+    a_core = _normalize_club_core(club_a)
+    b_core = _normalize_club_core(club_b)
+    return bool(a_core and b_core and a_core == b_core)
+
+
+_MOMENT_AI_CACHE: Dict[str, Dict[str, Any]] = {}
+
+
+def validate_football_moment(
+    moment_text: str | None,
+    target_language: str = "Indonesia",
+    ui_lang: str = "id",
+) -> Dict[str, Any]:
+    """
+    Memvalidasi input Momen Kunci / Memorable Moment:
+    1. Harus relevan dengan pertandingan / sepakbola (bukan spam/ngawur).
+    2. Bahasanya harus sesuai dengan pilihan bahasa narasi (Indonesia vs English).
+    """
+    clean = re.sub(r"\s+", " ", (moment_text or "").strip())
+    if not clean:
+        return {"valid": True, "reason": ""}
+
+    is_en_ui = (ui_lang or "id").lower().startswith("en")
+    want_english = (target_language or "Indonesia").lower().startswith("en")
+
+    # Cek cepat spam/acak (hanya angka/simbol atau terlalu pendek)
+    letters = re.findall(r"[a-zA-Z]", clean)
+    if len(letters) < 4 or re.fullmatch(r"(.)\1{3,}", clean.lower()):
+        return {
+            "valid": False,
+            "reason": (
+                "Key moment must describe a real football match moment."
+                if is_en_ui
+                else "Catatan momen harus menggambarkan kejadian nyata dalam pertandingan sepakbola."
+            ),
+        }
+
+    # Cek cepat kata-kata non-sepakbola yang jelas ngawur
+    lower = clean.lower()
+    obvious_nonsense = ("makan bakso", "tidur siang", "main mobile legends", "beli bensin", "asdfg", "qwerty")
+    if any(bad in lower for bad in obvious_nonsense):
+        return {
+            "valid": False,
+            "reason": (
+                "Key moment must be relevant to football."
+                if is_en_ui
+                else "Catatan momen harus relevan dengan sepakbola (bukan topik di luar pertandingan)."
+            ),
+        }
+
+    # Di luar pytest: validasi relevansi sepakbola & kesesuaian bahasa lewat AI (Gemini/OpenRouter)
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        cache_key = f"{lower}|{'en' if want_english else 'id'}"
+        if cache_key in _MOMENT_AI_CACHE:
+            cached = _MOMENT_AI_CACHE[cache_key]
+            if not cached["valid"]:
+                return _localize_moment_error(cached["error_code"], want_english, is_en_ui)
+            return {"valid": True, "reason": ""}
+
+        has_ai = bool(get_active_gemini_key() or os.environ.get("OPENROUTER_API_KEY"))
+        if has_ai:
+            expected_lang_name = "English" if want_english else "Indonesian (Bahasa Indonesia)"
+            prompt = (
+                "Anda adalah validator ketat catatan momen pertandingan sepakbola.\n"
+                f"Teks input user: \"{clean}\"\n"
+                f"Bahasa narasi yang dipilih user: {expected_lang_name}\n\n"
+                "Periksa 2 hal:\n"
+                "1. football_relevant: Apakah teks tersebut menggambarkan momen/kejadian yang wajar dalam sepakbola/pertandingan/olahraga (bukan kalimat ngawur/acak/topik di luar bola)?\n"
+                "2. language_matches: Apakah teks tersebut ditulis dalam bahasa yang sesuai dengan bahasa narasi yang dipilih user? "
+                "(Istilah serapan sepakbola seperti gol, assist, striker, counter-attack, corner, penalty, free kick tetap diperbolehkan di Bahasa Indonesia).\n"
+                "Balas HANYA JSON valid tanpa markdown:\n"
+                '{"football_relevant": true/false, "language_matches": true/false}'
+            )
+            try:
+                reply, _ = _call_gemini_flash(prompt)
+                m = re.search(r"\{.*\}", (reply or "").strip(), re.DOTALL)
+                if m:
+                    parsed = json.loads(m.group(0))
+                    is_fb = bool(parsed.get("football_relevant", True))
+                    lang_ok = bool(parsed.get("language_matches", True))
+                    if not is_fb:
+                        _MOMENT_AI_CACHE[cache_key] = {"valid": False, "error_code": "not_football"}
+                        return _localize_moment_error("not_football", want_english, is_en_ui)
+                    if not lang_ok:
+                        _MOMENT_AI_CACHE[cache_key] = {"valid": False, "error_code": "wrong_language"}
+                        return _localize_moment_error("wrong_language", want_english, is_en_ui)
+                    _MOMENT_AI_CACHE[cache_key] = {"valid": True, "error_code": ""}
+                    return {"valid": True, "reason": ""}
+            except Exception:
+                pass
+
+    return {"valid": True, "reason": ""}
+
+
+def _localize_moment_error(error_code: str, want_english: bool, is_en_ui: bool) -> Dict[str, Any]:
+    if error_code == "wrong_language":
+        if want_english:
+            msg = (
+                "Key moment must be written in English to match your selected English narrative."
+                if is_en_ui
+                else "Bahasa momen harus menggunakan Bahasa Inggris agar sesuai dengan pilihan narasi English."
+            )
+        else:
+            msg = (
+                "Key moment must be written in Indonesian to match your selected Indonesian narrative."
+                if is_en_ui
+                else "Bahasa momen harus menggunakan Bahasa Indonesia agar sesuai dengan pilihan narasi Indonesia."
+            )
+        return {"valid": False, "reason": msg}
+
+    msg = (
+        "Key moment must be relevant to football / match events."
+        if is_en_ui
+        else "Catatan momen harus relevan dengan kejadian pertandingan sepakbola."
+    )
+    return {"valid": False, "reason": msg}

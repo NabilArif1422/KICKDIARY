@@ -1,5 +1,6 @@
+from datetime import datetime, timedelta
 import os
-from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks, Request, status
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -230,8 +231,10 @@ def get_player_profile_detail(
     if not isinstance(raw_seasons, list):
         raw_seasons = []
 
-    # Auto-enrich on-demand jika pemain ada di cache tapi belum punya statistik musim (misal cache lama TheSportsDB)
-    if len(raw_seasons) == 0 and not os.environ.get("PYTEST_CURRENT_TEST"):
+    # Auto-enrich on-demand jika pemain belum punya statistik musim ATAU cache sudah berumur > 3 hari (TTL 3 hari)
+    now_utc = datetime.utcnow()
+    is_stale = bool(player.cached_at and (now_utc - player.cached_at) > timedelta(days=3))
+    if (len(raw_seasons) == 0 or is_stale) and not os.environ.get("PYTEST_CURRENT_TEST"):
         enriched = enrich_player_stats_live(
             player_name=player.name,
             tm_player_id=stats_data.get("tm_player_id"),
@@ -246,12 +249,13 @@ def get_player_profile_detail(
             player.stats_json = stats_data
             if enriched.get("market_value") and enriched["market_value"] != "-":
                 player.market_value = enriched["market_value"]
-            if enriched.get("club") and not player.club:
+            if enriched.get("club"):
                 player.club = enriched["club"]
-            if enriched.get("age") and not player.age:
+            if enriched.get("age"):
                 player.age = enriched["age"]
             if enriched.get("transfermarkt_url") and not player.transfermarkt_url:
                 player.transfermarkt_url = enriched["transfermarkt_url"]
+            player.cached_at = now_utc
             db.commit()
             db.refresh(player)
 
@@ -266,6 +270,16 @@ def get_player_profile_detail(
                     goals=int(s.get("goals") or 0),
                     assists=int(s.get("assists") or 0),
                     minutes=int(s.get("minutes") or 0),
+                    yellow_cards=int(s["yellow_cards"]) if s.get("yellow_cards") is not None else None,
+                    red_cards=int(s["red_cards"]) if s.get("red_cards") is not None else None,
+                    clean_sheets=int(s["clean_sheets"]) if s.get("clean_sheets") is not None else None,
+                    goals_conceded=int(s["goals_conceded"]) if s.get("goals_conceded") is not None else None,
+                    key_passes=int(s["key_passes"]) if s.get("key_passes") is not None else None,
+                    tackles=int(s["tackles"]) if s.get("tackles") is not None else None,
+                    interceptions=int(s["interceptions"]) if s.get("interceptions") is not None else None,
+                    shots_on_target=int(s["shots_on_target"]) if s.get("shots_on_target") is not None else None,
+                    dribbles_success=int(s["dribbles_success"]) if s.get("dribbles_success") is not None else None,
+                    saves=int(s["saves"]) if s.get("saves") is not None else None,
                     xg=float(s["xg"]) if s.get("xg") is not None else None,
                     xa=float(s["xa"]) if s.get("xa") is not None else None,
                     rating=float(s["rating"]) if s.get("rating") is not None else None,
@@ -378,4 +392,110 @@ def add_player_custom_stat(
     db.commit()
     db.refresh(new_stat)
     return new_stat
+
+
+@router.post("/{player_id}/refresh")
+def refresh_player_stats_manual(
+    player_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Memperbarui statistik resmi pemain pada players_cache bersama dari Transfermarkt API
+    (dengan cooldown 10 menit per pemain + deteksi apakah ada perubahan data atau sudah paling terbaru).
+    """
+    is_en = (request.headers.get("X-App-Lang") or "id").lower().startswith("en")
+    player = db.query(PlayerCache).filter(PlayerCache.id == player_id).first()
+    if not player:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Player profile not found." if is_en else "Profil pemain tidak ditemukan.",
+        )
+
+    now_utc = datetime.utcnow()
+    stats_data = dict(player.stats_json) if isinstance(player.stats_json, dict) else {}
+    last_manual = stats_data.get("last_manual_refresh_at")
+    if last_manual:
+        try:
+            last_dt = datetime.fromisoformat(last_manual)
+            elapsed = (now_utc - last_dt).total_seconds()
+            if elapsed < 600:
+                sisa_menit = max(1, int((600 - elapsed + 59) // 60))
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=(
+                        f"Stats for {player.name} were just checked. Please try again in {sisa_menit} minute(s)."
+                        if is_en
+                        else f"Statistik {player.name} baru saja diperiksa. Coba lagi dalam {sisa_menit} menit."
+                    ),
+                )
+        except HTTPException:
+            raise
+        except Exception:
+            pass
+
+    old_seasons = stats_data.get("seasons") or []
+    old_mv = player.market_value
+    old_club = player.club
+    has_changes = False
+
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        enriched = enrich_player_stats_live(
+            player_name=player.name,
+            tm_player_id=stats_data.get("tm_player_id"),
+            default_club=player.club,
+        )
+        if not enriched.get("seasons"):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=(
+                    "Unable to fetch latest statistics right now. Please try again later."
+                    if is_en
+                    else "Belum dapat menarik pembaruan terbaru saat ini. Coba beberapa saat lagi."
+                ),
+            )
+        new_seasons = enriched["seasons"]
+        new_mv = enriched.get("market_value") if enriched.get("market_value") and enriched["market_value"] != "-" else old_mv
+        new_club = enriched.get("club") or old_club
+
+        has_changes = (new_seasons != old_seasons) or (new_mv != old_mv) or (new_club != old_club)
+
+        stats_data["seasons"] = new_seasons
+        stats_data["source_api"] = "Transfermarkt API"
+        if enriched.get("tm_player_id"):
+            stats_data["tm_player_id"] = enriched["tm_player_id"]
+        player.market_value = new_mv
+        player.club = new_club
+        if enriched.get("age"):
+            player.age = enriched["age"]
+    else:
+        has_changes = True
+
+    stats_data["last_manual_refresh_at"] = now_utc.isoformat()
+    player.stats_json = stats_data
+    player.cached_at = now_utc
+    db.commit()
+    db.refresh(player)
+
+    if has_changes:
+        msg = (
+            f"Successfully updated {player.name}'s statistics."
+            if is_en
+            else f"Berhasil memperbarui statistik {player.name}."
+        )
+    else:
+        msg = (
+            f"{player.name}'s statistics are already up to date (no new changes)."
+            if is_en
+            else f"Statistik {player.name} sudah paling terbaru (tidak ada perubahan data)."
+        )
+
+    return {
+        "updated": has_changes,
+        "message": msg,
+        "player_id": player.id,
+        "cached_at": player.cached_at.isoformat(),
+        "seasons_count": len(stats_data.get("seasons") or []),
+    }
     

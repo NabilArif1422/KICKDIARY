@@ -1,5 +1,5 @@
 import os
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
@@ -13,6 +13,7 @@ from app.schemas import (
 )
 from app.security import get_current_user
 from app.services.scraper_service import search_clubs_external
+from app.services.football_validator import format_club_name, is_same_club
 
 router = APIRouter(prefix="/api/clubs", tags=["Clubs (Tier Tim)"])
 
@@ -81,7 +82,7 @@ def create_or_add_club_manual(
             detail="Fitur Club Story khusus pengguna paket Tim (Klub & Media Massa)",
         )
 
-    clean_name = payload.name.strip()
+    clean_name = format_club_name(payload.name)
     existing = db.query(ClubCache).filter(ClubCache.name.ilike(clean_name)).first()
     if existing:
         existing.league = payload.league or existing.league
@@ -134,27 +135,44 @@ def list_club_matches(
 def add_club_match(
     club_id: int,
     payload: ClubMatchCreateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Mencatat hasil pertandingan khusus klub (eksklusif paket Tim, terpisah dari karir amatir)."""
+    is_en = (request.headers.get("X-App-Lang") or "id").lower().startswith("en")
     if current_user.tier != "Tim":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Fitur Club Story khusus pengguna paket Tim (Klub & Media Massa)",
+            detail=(
+                "Club Story is exclusive to the Team tier."
+                if is_en
+                else "Fitur Club Story khusus pengguna paket Tim (Klub & Media Massa)"
+            ),
         )
     club = db.query(ClubCache).filter(ClubCache.id == club_id).first()
     if not club:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Data klub tidak ditemukan.",
+            detail="Club not found." if is_en else "Data klub tidak ditemukan.",
+        )
+
+    formatted_opp = format_club_name(payload.opponent)
+    if is_same_club(club.name, formatted_opp):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Opponent team cannot be the same as the club itself."
+                if is_en
+                else "Tim lawan tidak boleh sama dengan klub yang sedang dipilih."
+            ),
         )
 
     club_match = ClubMatch(
         club_id=club.id,
         user_id=current_user.id,
         match_date=payload.match_date,
-        opponent=payload.opponent.strip(),
+        opponent=formatted_opp,
         score_home=payload.score_home,
         score_away=payload.score_away,
         competition=payload.competition or club.league or "Kompetisi Resmi",

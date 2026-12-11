@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from typing import Dict, List, Optional
 import os
@@ -13,6 +13,9 @@ from app.security import get_current_user
 from app.services.football_validator import (
     suggest_football_metrics,
     validate_and_resolve_football_metric,
+    format_club_name,
+    is_same_club,
+    validate_football_moment,
 )
 
 router = APIRouter(prefix="/api", tags=["Matches & Metrics"])
@@ -180,6 +183,7 @@ def delete_custom_metric(
 
 def add_match(
     match_in: MatchCreate,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -187,28 +191,59 @@ def add_match(
     UC-014 Menambahkan Data Pertandingan.
     Menyimpan field default pertandingan beserta nilai metrik kustom dinamis (FR-013, FR-014).
     """
+    ui_lang = (request.headers.get("X-App-Lang") or "id").lower()
+    is_en = ui_lang.startswith("en")
+
     if match_in.goals > match_in.score_home:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Jumlah gol pribadi tidak boleh melebihi skor tim."
+            detail="Personal goals cannot exceed your team's score." if is_en else "Jumlah gol pribadi tidak boleh melebihi skor tim."
         )
     if match_in.assists > match_in.score_home:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Jumlah assist tidak boleh melebihi skor tim."
+            detail="Assists cannot exceed your team's score." if is_en else "Jumlah assist tidak boleh melebihi skor tim."
         )
     if (match_in.goals + match_in.assists) > match_in.score_home:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Total gol ({match_in.goals}) + assist ({match_in.assists}) tidak boleh melebihi skor tim ({match_in.score_home}), karena pemain tidak dapat memberi assist untuk golnya sendiri."
+            detail=(
+                f"Total goals ({match_in.goals}) + assists ({match_in.assists}) cannot exceed your team's score ({match_in.score_home})."
+                if is_en
+                else f"Total gol ({match_in.goals}) + assist ({match_in.assists}) tidak boleh melebihi skor tim ({match_in.score_home}), karena pemain tidak dapat memberi assist untuk golnya sendiri."
+            )
+        )
+
+    formatted_team = format_club_name(match_in.team_name) or "Tim Anda"
+    formatted_opp = format_club_name(match_in.opponent)
+    if is_same_club(formatted_team, formatted_opp):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Opponent team cannot be the same as your current team."
+                if is_en
+                else "Tim lawan tidak boleh sama dengan tim yang sedang Anda bela."
+            )
+        )
+
+    target_narr_lang = match_in.narrative_language or ("English" if is_en else "Indonesia")
+    moment_check = validate_football_moment(
+        match_in.memorable_moment,
+        target_language=target_narr_lang,
+        ui_lang=ui_lang,
+    )
+    if not moment_check["valid"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=moment_check["reason"],
         )
 
     new_match = Match(
         user_id=current_user.id,
         match_date=match_in.match_date,
         match_time=match_in.match_time or "15:30",
-        team_name=match_in.team_name or "Tim Anda",
-        opponent=match_in.opponent,
+        team_name=formatted_team,
+        opponent=formatted_opp,
         score_home=match_in.score_home,
         score_away=match_in.score_away,
 
@@ -336,14 +371,33 @@ def update_match(
             detail=f"Total gol ({next_goals}) + assist ({next_assists}) tidak boleh melebihi skor tim ({next_score_home}), karena pemain tidak dapat memberi assist untuk golnya sendiri."
         )
 
+    next_team = format_club_name(match_in.team_name) if match_in.team_name is not None else (match.team_name or "Tim Anda")
+    next_opp = format_club_name(match_in.opponent) if match_in.opponent is not None else match.opponent
+    if is_same_club(next_team, next_opp):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Tim lawan tidak boleh sama dengan tim yang sedang Anda bela."
+        )
+    if match_in.memorable_moment is not None:
+        m_check = validate_football_moment(
+            match_in.memorable_moment,
+            target_language=match_in.narrative_language or "Indonesia",
+            ui_lang="id",
+        )
+        if not m_check["valid"]:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=m_check["reason"],
+            )
+
     if match_in.match_date is not None:
         match.match_date = match_in.match_date
     if match_in.match_time is not None:
         match.match_time = match_in.match_time
     if match_in.team_name is not None:
-        match.team_name = match_in.team_name
+        match.team_name = next_team
     if match_in.opponent is not None:
-        match.opponent = match_in.opponent
+        match.opponent = next_opp
     if match_in.score_home is not None:
         match.score_home = match_in.score_home
     if match_in.score_away is not None:

@@ -290,3 +290,22 @@ class EmailVerificationToken(Base):
     expires_at = Column(DateTime, nullable=False)
     is_used = Column(Integer, default=0, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class VideoScript(Base):
+    """
+    Naskah Video Terstruktur (Storyboard JSON siap-Remotion) hasil konversi dari Story (Bab 6.19).
+    Kuota paket Free dibatasi maksimal 3x generate; paket Premium & Tim tanpa batas.
+    """
+    __tablename__ = "video_scripts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    story_id = Column(Integer, ForeignKey("stories.id", ondelete="CASCADE"), nullable=False)
+    title = Column(String(255), nullable=False)
+    aspect_ratio = Column(String(16), default="9:16", nullable=False)  # 9:16 atau 16:9
+    target_duration = Column(Integer, default=45, nullable=False)  # 30, 60, 90 detik
+    video_style = Column(String(40), default="Dramatis", nullable=False)  # Dramatis, Taktis, Santai
+    language = Column(String(20), default="Indonesia", nullable=False)
+    scenes_json = Column(JSON, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

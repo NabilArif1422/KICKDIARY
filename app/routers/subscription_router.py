@@ -45,21 +45,21 @@ SUBSCRIPTION_PLANS = {
     "Premium": {
         "tier": "Premium",
         "name": "Premium (Individu)",
-        "price_idr": 49000,
-        "price_usd": 3.99,
+        "price_idr": 29000,
+        "price_usd": 1.99,
         "target_audience": "Pemain & kreator individu perorangan",
         "features": [
             "Unlimited Generate Match Story & Football Diary",
-            "Generate Season Review (Individu)",
+            "Generate Season Review (Individu) & Ulasan 1 Laga",
+            "Naskah Video Kreator (.TXT & .JSON) Tanpa Batas",
             "Ekspor Diary ke Dokumen PDF Resmi A4",
-            "Semua fitur paket Free tanpa batas bulanan",
         ],
     },
     "Tim": {
         "tier": "Tim",
         "name": "Tim (Klub & Media Massa)",
-        "price_idr": 199000,
-        "price_usd": 14.99,
+        "price_idr": 99000,
+        "price_usd": 6.99,
         "target_audience": "Admin sosial media klub sepakbola, komunitas & media massa",
         "features": [
             "Seluruh fitur akses penuh paket Premium",
@@ -192,15 +192,24 @@ def _create_midtrans_sandbox_charge(
         elif payment_method == "gopay":
             enabled_payments = ["gopay"]
             instruction = "Selesaikan pembayaran GoPay langsung melalui jendela pembayaran Midtrans di bawah."
-        else:  # qris
-            enabled_payments = ["other_qris", "gopay"]
+        else:  # qris (langsung kanal GoPay QRIS Midtrans agar tidak muncul menu ganda)
+            enabled_payments = ["gopay"]
             instruction = "Scan kode QRIS yang muncul pada jendela pembayaran di bawah untuk menyelesaikan transaksi."
 
+        frontend_url = (
+            (settings.ALLOWED_ORIGINS or "http://localhost:3000").split(",")[0].strip()
+            or "http://localhost:3000"
+        )
         snap_payload = {
             "transaction_details": {"order_id": order_id, "gross_amount": amount_idr},
             "enabled_payments": enabled_payments,
             "credit_card": {"secure": True},
             "customer_details": {"first_name": user.full_name, "email": user.email},
+            "callbacks": {
+                "finish": frontend_url,
+                "error": frontend_url,
+                "pending": frontend_url,
+            },
         }
         req = urllib.request.Request(
             snap_url,

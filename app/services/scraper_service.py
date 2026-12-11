@@ -1,13 +1,16 @@
 from datetime import date
 import os
 import re
+import time
 from html import unescape
 from typing import List, Dict, Any, Tuple
 from urllib.parse import quote
 import httpx
 
+from app.config import settings
 
 TM_API_BASE = os.environ.get("TRANSFERMARKT_API_BASE", "https://transfermarkt-api.fly.dev").rstrip("/")
+API_FOOTBALL_BASE = "https://v3.football.api-sports.io"
 
 
 class ScrapingTimeoutError(Exception):
@@ -220,18 +223,32 @@ def _format_season_label(season_id: Any) -> str:
     return s or "Unknown"
 
 
-def _aggregate_tm_seasons(raw_stats: List[Dict[str, Any]], default_club: str | None = None) -> List[Dict[str, Any]]:
+def _aggregate_tm_seasons(
+    raw_stats: List[Dict[str, Any]],
+    default_club: str | None = None,
+    club_map: Dict[str, str] | None = None,
+) -> List[Dict[str, Any]]:
     """
     Merekap statistik lintas kompetisi per musim dari Transfermarkt API
-    menjadi format tabel musim KICKDIARY (appearances, goals, assists, minutes).
+    menjadi format tabel musim KICKDIARY dengan nama klub historis yang akurat per musim
+    (berdasarkan pemetaan clubId dari /players/{id}/transfers).
     """
+    cmap = club_map or {}
     by_season: Dict[str, Dict[str, Any]] = {}
+    season_clubs: Dict[str, List[str]] = {}
     for row in raw_stats:
         if not isinstance(row, dict):
             continue
         season_label = _format_season_label(row.get("seasonId"))
         if season_label == "Unknown":
             continue
+        cid = str(row.get("clubId") or "").strip()
+        resolved_club = cmap.get(cid)
+        if resolved_club:
+            clist = season_clubs.setdefault(season_label, [])
+            if resolved_club not in clist:
+                clist.append(resolved_club)
+
         entry = by_season.setdefault(
             season_label,
             {
@@ -241,24 +258,224 @@ def _aggregate_tm_seasons(raw_stats: List[Dict[str, Any]], default_club: str | N
                 "goals": 0,
                 "assists": 0,
                 "minutes": 0,
+                "yellow_cards": 0,
+                "red_cards": 0,
+                "clean_sheets": 0,
+                "goals_conceded": 0,
             },
         )
         entry["appearances"] += int(row.get("appearances") or 0)
         entry["goals"] += int(row.get("goals") or 0)
         entry["assists"] += int(row.get("assists") or 0)
         entry["minutes"] += int(row.get("minutesPlayed") or 0)
+        entry["yellow_cards"] += int(row.get("yellowCards") or 0)
+        entry["red_cards"] += int(row.get("redCards") or 0) + int(row.get("secondYellowCards") or 0)
+        entry["clean_sheets"] += int(row.get("cleanSheets") or 0)
+        entry["goals_conceded"] += int(row.get("goalsConceded") or 0)
+
+    for s_label, entry in by_season.items():
+        clubs = season_clubs.get(s_label)
+        if clubs:
+            entry["club"] = " / ".join(clubs)
 
     seasons = [v for v in by_season.values() if v["appearances"] > 0 or v["minutes"] > 0]
     seasons.sort(key=lambda item: item["season"], reverse=True)
     return seasons
 
 
+def _get_api_football_key() -> str:
+    return (settings.API_FOOTBALL_KEY or os.environ.get("API_FOOTBALL_KEY") or "").strip()
+
+
+def _fetch_api_football_tactical_stats(
+    player_name: str,
+    club_hint: str | None = None,
+    timeout_sec: float = 10.0,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Melengkapi statistik taktis mendalam per posisi (Rating, Key Passes, Tackles,
+    Interceptions, Shots on Target, Dribbles, Saves) dari API-Football (v3.football.api-sports.io).
+    Hanya memakai 2 request (profiles -> player stats 2024/2025) lalu hasilnya disimpan ke Neon cache.
+    """
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return {}
+    api_key = _get_api_football_key()
+    if not api_key or len(api_key) < 10:
+        return {}
+
+    tokens = [t for t in re.split(r"\s+", (player_name or "").strip()) if len(t) >= 3]
+    if not tokens:
+        return {}
+    surname = tokens[-1]
+    full_lower = (player_name or "").strip().lower()
+    first_token = tokens[0].lower()
+
+    headers = {"x-apisports-key": api_key}
+    try:
+        with httpx.Client(headers=headers, timeout=timeout_sec) as client:
+            r1 = client.get(f"{API_FOOTBALL_BASE}/players/profiles", params={"search": surname})
+            if r1.status_code != 200:
+                return {}
+            profiles = r1.json().get("response") or []
+            if not profiles:
+                return {}
+
+            # Pilih kandidat yang paling cocok nama lengkap / nama depan
+            best_pid = None
+            for item in profiles:
+                pl = item.get("player") or {}
+                pname = (pl.get("name") or "").lower()
+                fname = (pl.get("firstname") or "").lower()
+                lname = (pl.get("lastname") or "").lower()
+                combined = f"{fname} {lname}".strip()
+                if full_lower == combined or full_lower == pname:
+                    best_pid = pl.get("id")
+                    break
+                if first_token in fname or first_token in pname:
+                    best_pid = pl.get("id")
+                    break
+            if not best_pid:
+                best_pid = (profiles[0].get("player") or {}).get("id")
+            if not best_pid:
+                return {}
+
+            r2 = client.get(f"{API_FOOTBALL_BASE}/players", params={"id": best_pid, "season": 2024})
+            if r2.status_code != 200:
+                return {}
+            resp_list = r2.json().get("response") or []
+            if not resp_list:
+                return {}
+
+            stat_blocks = resp_list[0].get("statistics") or []
+            if not stat_blocks:
+                return {}
+
+            # Agregasi lintas kompetisi musim 2024/2025
+            ratings: List[float] = []
+            key_passes = 0
+            tackles = 0
+            interceptions = 0
+            shots_on = 0
+            dribbles_ok = 0
+            saves = 0
+            conceded = 0
+            apps = 0
+            goals = 0
+            assists = 0
+            minutes = 0
+            team_name = club_hint or ""
+
+            for sb in stat_blocks:
+                games = sb.get("games") or {}
+                if games.get("rating"):
+                    try:
+                        ratings.append(float(games["rating"]))
+                    except Exception:
+                        pass
+                apps += int(games.get("appearences") or 0)
+                minutes += int(games.get("minutes") or 0)
+                if not team_name and isinstance(sb.get("team"), dict):
+                    team_name = sb["team"].get("name") or ""
+
+                g_obj = sb.get("goals") or {}
+                goals += int(g_obj.get("total") or 0)
+                assists += int(g_obj.get("assists") or 0)
+                saves += int(g_obj.get("saves") or 0)
+                conceded += int(g_obj.get("conceded") or 0)
+
+                p_obj = sb.get("passes") or {}
+                key_passes += int(p_obj.get("key") or 0)
+
+                t_obj = sb.get("tackles") or {}
+                tackles += int(t_obj.get("total") or 0)
+                interceptions += int(t_obj.get("interceptions") or 0)
+
+                s_obj = sb.get("shots") or {}
+                shots_on += int(s_obj.get("on") or 0)
+
+                d_obj = sb.get("dribbles") or {}
+                dribbles_ok += int(d_obj.get("success") or 0)
+
+            avg_rating = round(sum(ratings) / len(ratings), 2) if ratings else None
+            return {
+                "2024/2025": {
+                    "season": "2024/2025",
+                    "club": team_name or club_hint or "-",
+                    "appearances": apps,
+                    "goals": goals,
+                    "assists": assists,
+                    "minutes": minutes,
+                    "rating": avg_rating,
+                    "key_passes": key_passes if key_passes > 0 else None,
+                    "tackles": tackles if tackles > 0 else None,
+                    "interceptions": interceptions if interceptions > 0 else None,
+                    "shots_on_target": shots_on if shots_on > 0 else None,
+                    "dribbles_success": dribbles_ok if dribbles_ok > 0 else None,
+                    "saves": saves if saves > 0 else None,
+                    "goals_conceded": conceded if conceded > 0 else None,
+                }
+            }
+    except Exception:
+        return {}
+
+
+def _merge_tactical_stats_into_seasons(
+    seasons: List[Dict[str, Any]],
+    tactical_by_season: Dict[str, Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Menggabungkan statistik taktis API-Football ke baris musim yang sesuai (tanpa menimpa laga/gol Transfermarkt)."""
+    if not tactical_by_season:
+        return seasons
+    by_label = {str(s.get("season")): dict(s) for s in seasons if isinstance(s, dict) and s.get("season")}
+    for label, tac in tactical_by_season.items():
+        if label in by_label:
+            row = by_label[label]
+            for field in ("rating", "key_passes", "tackles", "interceptions", "shots_on_target", "dribbles_success", "saves"):
+                if tac.get(field) is not None:
+                    row[field] = tac[field]
+            if row.get("goals_conceded") in (None, 0) and tac.get("goals_conceded"):
+                row["goals_conceded"] = tac["goals_conceded"]
+        else:
+            by_label[label] = tac
+    merged = list(by_label.values())
+    merged.sort(key=lambda item: str(item.get("season") or ""), reverse=True)
+    return merged
+
+
+def _fetch_transfermarkt_club_map(
+    tm_player_id: str,
+    timeout_sec: float = 10.0,
+) -> Dict[str, str]:
+    """Mengambil riwayat transfer pemain untuk memetakan setiap clubId ke nama klub historis yang akurat."""
+    if not tm_player_id or os.environ.get("PYTEST_CURRENT_TEST"):
+        return {}
+    url = f"{TM_API_BASE}/players/{quote(str(tm_player_id))}/transfers"
+    try:
+        with httpx.Client(headers=HEADERS, timeout=timeout_sec, follow_redirects=True) as client:
+            resp = client.get(url)
+            if resp.status_code != 200:
+                return {}
+            transfers = resp.json().get("transfers") or []
+        cmap: Dict[str, str] = {}
+        for tr in transfers:
+            if not isinstance(tr, dict):
+                continue
+            for key in ("clubFrom", "clubTo"):
+                cobj = tr.get(key)
+                if isinstance(cobj, dict) and cobj.get("id") and cobj.get("name"):
+                    cmap[str(cobj["id"]).strip()] = str(cobj["name"]).strip()
+        return cmap
+    except Exception:
+        return {}
+
+
 def _fetch_transfermarkt_api_stats(
     tm_player_id: str,
     default_club: str | None = None,
     timeout_sec: float = 10.0,
+    with_club_history: bool = True,
 ) -> List[Dict[str, Any]]:
-    """Mengambil statistik per musim pemain dari Transfermarkt API berdasarkan ID Transfermarkt."""
+    """Mengambil statistik per musim pemain dari Transfermarkt API beserta nama klub historis per musim."""
     if not tm_player_id:
         return []
     url = f"{TM_API_BASE}/players/{quote(str(tm_player_id))}/stats"
@@ -268,7 +485,14 @@ def _fetch_transfermarkt_api_stats(
             return []
         payload = resp.json()
     raw_stats = payload.get("stats") or []
-    return _aggregate_tm_seasons(raw_stats, default_club=default_club)
+
+    club_map: Dict[str, str] = {}
+    if with_club_history and raw_stats and not os.environ.get("PYTEST_CURRENT_TEST"):
+        # Jeda sopan 1.6 detik agar patuh rate limit 2 req/3 detik Transfermarkt API
+        time.sleep(1.6)
+        club_map = _fetch_transfermarkt_club_map(tm_player_id, timeout_sec=timeout_sec)
+
+    return _aggregate_tm_seasons(raw_stats, default_club=default_club, club_map=club_map)
 
 
 def _search_transfermarkt_api_players(query: str, timeout_sec: float = 10.0) -> List[Dict[str, Any]]:
@@ -323,6 +547,8 @@ def _search_transfermarkt_api_players(query: str, timeout_sec: float = 10.0) -> 
         if idx == 0 and pid:
             try:
                 seasons = _fetch_transfermarkt_api_stats(pid, default_club=club_name, timeout_sec=timeout_sec)
+                tactical = _fetch_api_football_tactical_stats(name, club_hint=club_name, timeout_sec=timeout_sec)
+                seasons = _merge_tactical_stats_into_seasons(seasons, tactical)
             except Exception:
                 seasons = []
 
@@ -354,6 +580,8 @@ def enrich_player_stats_live(player_name: str, tm_player_id: str | None = None, 
     try:
         if tm_player_id:
             seasons = _fetch_transfermarkt_api_stats(tm_player_id, default_club=default_club, timeout_sec=10.0)
+            tactical = _fetch_api_football_tactical_stats(player_name, club_hint=default_club, timeout_sec=10.0)
+            seasons = _merge_tactical_stats_into_seasons(seasons, tactical)
             return {"seasons": seasons, "tm_player_id": tm_player_id}
 
         items = _search_transfermarkt_api_players(player_name, timeout_sec=10.0)

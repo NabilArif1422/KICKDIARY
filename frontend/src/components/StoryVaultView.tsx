@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { API_BASE_URL, apiFetch, getToken, StoryItem } from "@/lib/api";
+import VideoScriptStudioModal from "@/components/VideoScriptStudioModal";
 
 interface StoryVaultViewProps {
     stories: StoryItem[];
@@ -18,6 +19,7 @@ export default function StoryVaultView({
 }: StoryVaultViewProps) {
     const [filterType, setFilterType] = useState<string>("all");
     const [selectedStory, setSelectedStory] = useState<StoryItem | null>(null);
+    const [videoStudioStory, setVideoStudioStory] = useState<StoryItem | null>(null);
     const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
     const [shareLink, setShareLink] = useState<string | null>(null);
     const [readyPdf, setReadyPdf] = useState<{
@@ -126,7 +128,7 @@ export default function StoryVaultView({
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                        {["all", "Match Story", "Season Review", "Football Diary", "Club Story"].map((type) => (
+                        {["all", "Match Story", "Season Review", "Football Diary", "Player Spotlight", "Club Story"].map((type) => (
                             <button
                                 key={type}
                                 type="button"
@@ -179,6 +181,13 @@ export default function StoryVaultView({
                                         {lang === "id" ? "BACA LENGKAP →" : "READ FULL →"}
                                     </button>
                                     <div className="flex items-center gap-2 text-xs font-fifa">
+                                        <button
+                                            type="button"
+                                            onClick={() => setVideoStudioStory(s)}
+                                            className="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 uppercase font-bold"
+                                        >
+                                            {lang === "id" ? "Naskah Video" : "Video Script"}
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={() => handleExportPdf(s.id)}
@@ -239,6 +248,16 @@ export default function StoryVaultView({
                                 className="px-4 py-2 bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white font-fifa font-bold text-xs uppercase"
                             >
                                 {lang === "id" ? "HAPUS STORY" : "DELETE STORY"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setVideoStudioStory(selectedStory);
+                                    setSelectedStory(null);
+                                }}
+                                className="px-4 py-2 bg-emerald-500/25 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 font-fifa font-bold text-xs uppercase"
+                            >
+                                {lang === "id" ? "BUAT NASKAH VIDEO" : "CREATE VIDEO SCRIPT"}
                             </button>
                             <button
                                 type="button"
@@ -359,6 +378,16 @@ export default function StoryVaultView({
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* STUDIO NASKAH VIDEO & LIVE PREVIEW REMOTION */}
+            {videoStudioStory && (
+                <VideoScriptStudioModal
+                    story={videoStudioStory}
+                    lang={lang}
+                    onClose={() => setVideoStudioStory(null)}
+                    onNotify={onNotify}
+                />
             )}
         </div>
     );

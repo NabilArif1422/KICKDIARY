@@ -117,6 +117,7 @@ class MatchCreate(BaseModel):
     yellow_cards: int = Field(default=0, ge=0, le=2)
     red_cards: int = Field(default=0, ge=0, le=1)
     memorable_moment: Optional[str] = ""
+    narrative_language: Optional[str] = None
     custom_metrics: Optional[List[MetricValueInput]] = []
 
 class MatchUpdate(BaseModel):
@@ -133,6 +134,7 @@ class MatchUpdate(BaseModel):
     yellow_cards: Optional[int] = Field(default=None, ge=0, le=2)
     red_cards: Optional[int] = Field(default=None, ge=0, le=1)
     memorable_moment: Optional[str] = None
+    narrative_language: Optional[str] = None
     custom_metrics: Optional[List[MetricValueInput]] = None
 
 class MatchResponse(BaseModel):
@@ -266,6 +268,41 @@ class StoryResponse(BaseModel):
         from_attributes = True
 
 
+class VideoSceneItem(BaseModel):
+    scene_number: int
+    scene_title: str
+    duration_sec: int = Field(default=8, ge=2, le=30)
+    on_screen_text: str
+    voiceover: str
+    visual_cue: str
+
+
+class VideoScriptGenerateRequest(BaseModel):
+    aspect_ratio: str = Field(default="9:16")  # 9:16 atau 16:9
+    target_duration: int = Field(default=60, ge=15, le=120)
+    video_style: str = Field(default="Dramatis")  # Dramatis, Taktis, Santai
+
+
+class VideoScriptResponse(BaseModel):
+    id: int
+    story_id: int
+    title: str
+    aspect_ratio: str
+    target_duration: int
+    video_style: str
+    language: str
+    scenes: List[VideoSceneItem]
+    used_quota: int = 0
+    quota_limit: Optional[int] = None
+    created_at: datetime
+
+
+class VideoScriptListResponse(BaseModel):
+    used_quota: int
+    quota_limit: Optional[int] = None
+    scripts: List[VideoScriptResponse] = []
+
+
 
 # ==============================================================================
 # SKEMA ADMIN & MONITORING SISTEM (UC-026, UC-027, FR-022, NFR-004, NFR-013)
@@ -349,6 +386,16 @@ class PlayerSeasonStatItem(BaseModel):
     goals: int = 0
     assists: int = 0
     minutes: int = 0
+    yellow_cards: Optional[int] = None
+    red_cards: Optional[int] = None
+    clean_sheets: Optional[int] = None
+    goals_conceded: Optional[int] = None
+    key_passes: Optional[int] = None
+    tackles: Optional[int] = None
+    interceptions: Optional[int] = None
+    shots_on_target: Optional[int] = None
+    dribbles_success: Optional[int] = None
+    saves: Optional[int] = None
     xg: Optional[float] = None
     xa: Optional[float] = None
     rating: Optional[float] = None
@@ -444,3 +491,20 @@ class PlayerProfileDetailResponse(BaseModel):
     available_seasons: List[str] = []
     season_stats: List[PlayerSeasonStatItem] = []
     custom_stats: List[PlayerCustomStatResponse] = []
+
+
+
+class PlayerMatchSpotlightRequest(BaseModel):
+    player_id: int
+    opponent: str = Field(..., min_length=2, max_length=120)
+    venue: str = "Home"  # Home (Kandang) atau Away (Tandang)
+    competition: Optional[str] = "Liga"
+    match_date: Optional[str] = None
+    score_team: int = Field(default=0, ge=0)
+    score_opponent: int = Field(default=0, ge=0)
+    minutes_played: int = Field(default=90, ge=1, le=120)
+    goals: int = Field(default=0, ge=0)
+    assists: int = Field(default=0, ge=0)
+    key_moment: Optional[str] = ""
+    narrative_style: str = "Formal"
+    language: str = "Indonesia"

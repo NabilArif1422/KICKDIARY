@@ -774,3 +774,289 @@ def generate_club_story_narrative(
             )
 
     return {"title": title, "content": content, "engine": "Smart Fallback Engine"}
+
+
+
+def _fallback_video_script_scenes(
+    story_title: str,
+    story_content: str,
+    story_type: str,
+    target_duration: int,
+    video_style: str,
+    language: str,
+) -> List[Dict[str, Any]]:
+    """
+    Fallback terstruktur 5 scene untuk Naskah Video (Remotion JSON)
+    ketika API AI sedang offline/limit atau saat berjalan di bawah pytest.
+    """
+    paragraphs = [p.strip() for p in re.split(r"\n+", story_content or "") if p.strip()]
+    sentences: List[str] = []
+    for p in paragraphs:
+        for s in re.split(r"(?<=[.!?])\s+", p):
+            if s.strip():
+                sentences.append(s.strip())
+
+    s1 = sentences[0] if len(sentences) > 0 else story_title
+    s2 = sentences[1] if len(sentences) > 1 else s1
+    s3 = sentences[2] if len(sentences) > 2 else s2
+    s4 = sentences[3] if len(sentences) > 3 else (sentences[-1] if sentences else s1)
+
+    total = max(20, min(120, int(target_duration or 60)))
+    d1 = max(4, round(total * 0.12))
+    d2 = max(6, round(total * 0.23))
+    d3 = max(6, round(total * 0.25))
+    d4 = max(6, round(total * 0.24))
+    d5 = max(4, total - (d1 + d2 + d3 + d4))
+
+    short_title = story_title.strip()
+    if len(short_title) > 58:
+        short_title = short_title[:55].rsplit(" ", 1)[0] + "..."
+
+    if (language or "").lower() == "english":
+        return [
+            {
+                "scene_number": 1,
+                "scene_title": "HOOK",
+                "duration_sec": d1,
+                "on_screen_text": short_title.upper(),
+                "voiceover": s1,
+                "visual_cue": "Fast zoom-in stadium intro with bold gold headline kinetic text.",
+            },
+            {
+                "scene_number": 2,
+                "scene_title": "BUILD-UP",
+                "duration_sec": d2,
+                "on_screen_text": f"{story_type.upper()} • THE STORY BEGINS",
+                "voiceover": s2,
+                "visual_cue": "Smooth slide transition with dark stadium spotlight and lower-third label.",
+            },
+            {
+                "scene_number": 3,
+                "scene_title": "KEY STATS",
+                "duration_sec": d3,
+                "on_screen_text": "NUMBERS THAT DEFINE THE PITCH",
+                "voiceover": s3,
+                "visual_cue": "Animated football stat cards popping in sync with voiceover highlights.",
+            },
+            {
+                "scene_number": 4,
+                "scene_title": "CLIMAX",
+                "duration_sec": d4,
+                "on_screen_text": "THE DEFINING MOMENT",
+                "voiceover": s4,
+                "visual_cue": "Dramatic slow-motion B-roll cue with high-contrast gold subtitle bar.",
+            },
+            {
+                "scene_number": 5,
+                "scene_title": "OUTRO & CTA",
+                "duration_sec": d5,
+                "on_screen_text": "WHAT DO YOU THINK? COMMENT BELOW!",
+                "voiceover": "Drop your thoughts in the comments and follow for more football stories!",
+                "visual_cue": "Fade to KICKDIARY end-card with call-to-action prompt.",
+            },
+        ]
+
+    return [
+        {
+            "scene_number": 1,
+            "scene_title": "HOOK",
+            "duration_sec": d1,
+            "on_screen_text": short_title.upper(),
+            "voiceover": s1,
+            "visual_cue": "Zoom-in cepat latar stadion gelap dengan judul emas besar di tengah layar.",
+        },
+        {
+            "scene_number": 2,
+            "scene_title": "BUILD-UP",
+            "duration_sec": d2,
+            "on_screen_text": f"{story_type.upper()} • AWAL CERITA",
+            "voiceover": s2,
+            "visual_cue": "Transisi slide halus dengan sorotan lampu stadion dan badge kategori cerita.",
+        },
+        {
+            "scene_number": 3,
+            "scene_title": "STATISTIK KUNCI",
+            "duration_sec": d3,
+            "on_screen_text": "ANGKA YANG BICARA DI LAPANGAN",
+            "voiceover": s3,
+            "visual_cue": "Kartu angka & sorotan statistik muncul bergantian mengikuti ritme voiceover.",
+        },
+        {
+            "scene_number": 4,
+            "scene_title": "KLIMAKS",
+            "duration_sec": d4,
+            "on_screen_text": "MOMEN PENENTU",
+            "voiceover": s4,
+            "visual_cue": "Cuplikan B-Roll slow-motion dengan kontras tinggi dan subtitle tegas di bawah.",
+        },
+        {
+            "scene_number": 5,
+            "scene_title": "OUTRO & CTA",
+            "duration_sec": d5,
+            "on_screen_text": "SETUJU? TULIS DI KOMENTAR!",
+            "voiceover": "Bagaimana menurut kamu soal kisah sepakbola ini? Tulis pendapatmu di kolom komentar dan ikuti untuk cerita berikutnya!",
+            "visual_cue": "Fade out ke layar penutup KICKDIARY dengan ajakan komentar & follow.",
+        },
+    ]
+
+
+def generate_video_script_from_story(
+    story_title: str,
+    story_content: str,
+    story_type: str,
+    aspect_ratio: str = "9:16",
+    target_duration: int = 60,
+    video_style: str = "Dramatis",
+    language: str = "Indonesia",
+) -> Dict[str, Any]:
+    """
+    Mengubah narasi cerita KICKDIARY menjadi Naskah Video Terstruktur (5 Scene JSON siap-Remotion).
+    Hemat token (~300-500 token): AI hanya menghasilkan JSON scene, bukan kode HTML/React.
+    Prioritas: Gemini -> OpenRouter Free Chain -> Smart Fallback lokal.
+    """
+    import json as _json
+
+    fallback_scenes = _fallback_video_script_scenes(
+        story_title=story_title,
+        story_content=story_content,
+        story_type=story_type,
+        target_duration=target_duration,
+        video_style=video_style,
+        language=language,
+    )
+
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        has_ai = bool(get_active_gemini_key() or os.environ.get("OPENROUTER_API_KEY"))
+        if has_ai:
+            lang_label = "Bahasa Inggris (English)" if (language or "").lower() == "english" else "Bahasa Indonesia"
+            platform_hint = "TikTok / Instagram Reels / YouTube Shorts (vertikal 9:16)" if aspect_ratio == "9:16" else "YouTube (horizontal 16:9)"
+            prompt = (
+                f"Anda adalah sutradara & penulis naskah video sepakbola profesional untuk {platform_hint}.\n"
+                f"Ubah narasi cerita berikut menjadi tepat 5 adegan (scene) naskah video siap produksi "
+                f"dengan total durasi sekitar {target_duration} detik, gaya {video_style}, dalam {lang_label}.\n\n"
+                f"Judul Cerita: {story_title}\n"
+                f"Jenis Cerita: {story_type}\n"
+                f"Isi Narasi:\n{story_content[:2000]}\n\n"
+                "Aturan ketat:\n"
+                "- Buat tepat 5 scene berurutan: HOOK, BUILD-UP, STATISTIK KUNCI, KLIMAKS, OUTRO & CTA.\n"
+                "- on_screen_text harus singkat, tajam, maksimal 8 kata (untuk teks animasi besar di layar).\n"
+                "- voiceover harus alami, enak dibaca keras oleh kreator (1-2 kalimat per scene).\n"
+                "- visual_cue berisi arahan B-Roll / animasi singkat.\n"
+                "- Balas HANYA JSON valid tanpa markdown dengan format persis:\n"
+                '{"scenes": [{"scene_number": 1, "scene_title": "HOOK", "duration_sec": 5, "on_screen_text": "...", "voiceover": "...", "visual_cue": "..."}]}'
+            )
+            try:
+                reply, engine_used = _call_gemini_flash(prompt)
+                m = re.search(r"\{.*\}", (reply or "").strip(), re.DOTALL)
+                if m:
+                    parsed = _json.loads(m.group(0))
+                    raw_scenes = parsed.get("scenes") or []
+                    cleaned: List[Dict[str, Any]] = []
+                    for i, sc in enumerate(raw_scenes[:6], 1):
+                        if not isinstance(sc, dict):
+                            continue
+                        vo = _clean_natural_text(str(sc.get("voiceover") or ""))
+                        ost = _clean_natural_text(str(sc.get("on_screen_text") or ""))
+                        vc = _clean_natural_text(str(sc.get("visual_cue") or ""))
+                        stitle = str(sc.get("scene_title") or f"SCENE {i}").strip().upper()[:30]
+                        try:
+                            dur = max(3, min(30, int(sc.get("duration_sec") or 8)))
+                        except Exception:
+                            dur = 8
+                        if vo and ost:
+                            cleaned.append({
+                                "scene_number": len(cleaned) + 1,
+                                "scene_title": stitle,
+                                "duration_sec": dur,
+                                "on_screen_text": ost,
+                                "voiceover": vo,
+                                "visual_cue": vc or "Transisi stadion gelap dengan animasi teks emas.",
+                            })
+                    if len(cleaned) >= 3:
+                        return {"scenes": cleaned, "engine": engine_used}
+            except Exception:
+                pass
+
+    return {"scenes": fallback_scenes, "engine": "Smart Fallback Engine"}
+
+
+
+def generate_player_match_spotlight_narrative(
+    player_profile: Dict[str, Any],
+    spotlight_data: Dict[str, Any],
+    style: str = "Formal",
+    language: str = "Indonesia",
+) -> Dict[str, str]:
+    """
+    Menghasilkan ulasan/berita performa pemain profesional pada 1 pertandingan spesifik
+    (Match Spotlight) untuk media massa & konten kreator (Bab 6.20).
+    """
+    player_name = player_profile.get("name", "Pemain")
+    club = player_profile.get("club") or "Klubnya"
+    position = player_profile.get("position") or "Pemain"
+    opponent = spotlight_data.get("opponent", "Lawan")
+    venue = (spotlight_data.get("venue") or "Home").strip()
+    is_away = venue.lower() == "away"
+    venue_desc_id = f"bermain tandang di markas {opponent}" if is_away else f"bermain kandang di stadion kebanggaan {club}"
+    venue_desc_en = f"playing away at {opponent}'s home stadium" if is_away else f"playing at home in front of {club}'s supporters"
+    competition = spotlight_data.get("competition") or "Kompetisi Resmi"
+    match_date = spotlight_data.get("match_date") or "laga terbaru"
+    score_team = int(spotlight_data.get("score_team") or 0)
+    score_opp = int(spotlight_data.get("score_opponent") or 0)
+    minutes = int(spotlight_data.get("minutes_played") or 90)
+    goals = int(spotlight_data.get("goals") or 0)
+    assists = int(spotlight_data.get("assists") or 0)
+    key_moment = (spotlight_data.get("key_moment") or "").strip()
+
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        has_ai = bool(get_active_gemini_key() or os.environ.get("OPENROUTER_API_KEY"))
+        if has_ai:
+            lang_label = "Bahasa Inggris (English)" if (language or "").lower() == "english" else "Bahasa Indonesia"
+            prompt = (
+                f"Anda adalah jurnalis olahraga profesional. Tulis ulasan berita performa 1 laga (Player Match Spotlight) "
+                f"dengan gaya {style} dalam {lang_label} (3 paragraf padat siap tayang untuk media massa / naskah konten).\n\n"
+                f"Pemain: {player_name} ({position}, {club})\n"
+                f"Pertandingan: {club} {score_team}-{score_opp} {opponent} ({competition}, {match_date})\n"
+                f"Status Lokasi: {'Tandang (Away) di markas ' + opponent if is_away else 'Kandang (Home) di stadion markas ' + club}\n"
+                f"Statistik Laga: {minutes} menit bermain, {goals} gol, {assists} assist.\n"
+                f"Momen Kunci: {key_moment or 'Kontribusi krusial sepanjang pertandingan.'}\n\n"
+                "Aturan: Sesuaikan latar atmosfer stadion dengan status Kandang/Tandang di atas. Tanpa markdown (** atau ##), tanpa bullet point, bahasa alami jurnalisme olahraga.\n"
+                "Format balasan:\nJUDUL: <judul berita tajam>\nISI:\n<3 paragraf ulasan>"
+            )
+            try:
+                reply, engine_used = _call_gemini_flash(prompt)
+                text = (reply or "").strip()
+                if "JUDUL:" in text and "ISI:" in text:
+                    parts = text.split("ISI:", 1)
+                    title = _clean_natural_text(parts[0].replace("JUDUL:", "").strip())
+                    content = _clean_natural_text(parts[1].strip())
+                    if title and len(content) > 60:
+                        return {"title": title, "content": content, "engine": engine_used}
+            except Exception:
+                pass
+
+    # Fallback cerdas
+    if (language or "").lower() == "english":
+        title = f"Match Spotlight: {player_name} vs {opponent} ({score_team}-{score_opp})"
+        moment_line = f" The standout highlight arrived when {key_moment}." if key_moment else ""
+        content = (
+            f"In the {competition} fixture on {match_date}, {player_name} lined up as a {position} for {club}, "
+            f"{venue_desc_en} against {opponent}, with the match finishing {score_team}-{score_opp}.\n\n"
+            f"Across {minutes} minutes on the pitch, {player_name} made a decisive impact by registering "
+            f"{goals} goal(s) and {assists} assist(s).{moment_line}\n\n"
+            f"This single-match spotlight captures {player_name}'s immediate influence and offers a ready-to-publish "
+            f"angle for post-match media coverage and creator breakdown videos."
+        )
+    else:
+        title = f"Sorotan Laga: Performa {player_name} Saat {club} Hadapi {opponent} ({score_team}-{score_opp})"
+        moment_line = f" Momen paling mencuri perhatian terjadi saat {key_moment}." if key_moment else ""
+        content = (
+            f"Pada laga {competition} ({match_date}), {player_name} turun memperkuat {club} di posisi {position}, "
+            f"{venue_desc_id} menghadapi {opponent} yang berakhir dengan skor {score_team}-{score_opp}.\n\n"
+            f"Tampil selama {minutes} menit, {player_name} mencatatkan kontribusi nyata lewat {goals} gol "
+            f"dan {assists} assist untuk timnya.{moment_line}\n\n"
+            f"Ulasan cepat satu laga ini merangkum dampak langsung {player_name} di atas lapangan, siap diolah "
+            f"menjadi artikel berita pasca-laga maupun naskah video analisis cepat."
+        )
+
+    return {"title": title, "content": content, "engine": "Smart Fallback Engine"}

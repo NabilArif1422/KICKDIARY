@@ -47,7 +47,7 @@ export default function TopBar({
                         </span>
                     </div>
                     <p className="text-[11px] tracking-widest text-slate-300 font-semibold uppercase mt-0.5 fifa-text-shadow-sub">
-                        Athletic Career OS
+                        Football Story Studio
                     </p>
                 </div>
             </div>
