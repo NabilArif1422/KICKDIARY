@@ -1,5 +1,5 @@
-# Base Image: Python 3.11 slim (Sesuai SDD: Python 3.10 ke atas)
-FROM python:3.11-slim
+# Base Image: Python 3.12 slim (Sesuai SDD v2.0)
+FROM python:3.12-slim
 
 # Menetapkan working directory di dalam container
 WORKDIR /app
