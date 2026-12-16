@@ -1,4 +1,4 @@
-# ⚽ KICKDIARY 26 — Football Story Studio (v2.0)
+# ⚽ KICKDIARY 26 — Football Story Studio
 
 > **Platform Web Berbasis AI untuk Mengubah Statistik & Rekam Jejak Sepakbola Menjadi Narasi Perjalanan Karir dan Naskah Video Kreator Siap Produksi**
 
