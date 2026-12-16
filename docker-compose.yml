@@ -8,8 +8,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://kickdiary_user:kickdiary_pass@db:5432/kickdiary_db
-      - SECRET_KEY=kickdiary_secret_jwt_key_2026_ippl_secure_super_safe
+      - DATABASE_URL=${DATABASE_URL:-postgresql://kickdiary_user:kickdiary_pass@db:5432/kickdiary_db}
+      - SECRET_KEY=${SECRET_KEY:-change_me_local_dev_only}
       - ALGORITHM=HS256
       - ACCESS_TOKEN_EXPIRE_MINUTES=60
     depends_on:

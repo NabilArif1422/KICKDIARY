@@ -39,7 +39,15 @@ htmlcov/
 *.swp
 *.swo
 
-# Dokumen Spesifikasi Lokal
+# Dokumen Spesifikasi & Catatan Lokal
 *.pdf
+*.docx
+~$*
 .neon
 node_modules/
+.vercel
+.env*
+app/static/storage/
+RINGKASAN_PENGUJIAN_KICKDIARY.md
+RINGKASAN_PROYEK_KICKDIARY.md
+PANDUAN_DEPLOY_LIVE.md
