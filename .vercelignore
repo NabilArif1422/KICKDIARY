@@ -19,3 +19,4 @@ package.json
 render.yaml
 Dockerfile
 docker-compose.yml
+app/static

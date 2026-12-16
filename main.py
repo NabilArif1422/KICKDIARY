@@ -343,10 +343,15 @@ try:
 except Exception:
     pass
 
+_is_production = bool(os.environ.get("VERCEL") or os.environ.get("APP_ENV", "").lower() == "production")
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Backend API resmi KICKDIARY - Football Storytelling AI Platform (Mata Kuliah IPPL)"
+    description="Backend API resmi KICKDIARY - Football Story Studio",
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
 )
 
 # CORS Middleware terbatas pada ALLOWED_ORIGINS di .env (NFR-003 Hardening)
@@ -402,9 +407,9 @@ if os.path.isdir(static_dir):
 
 @app.get("/")
 def serve_index():
-    index_file = os.path.join(static_dir, "index.html")
-    if os.path.exists(index_file):
-        return FileResponse(index_file, headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
     return {
-        "message": "KickDiary API is running! Kunjungi /docs untuk melihat dokumentasi Swagger interaktif."
+        "status": "online",
+        "platform": settings.PROJECT_NAME,
+        "frontend": "https://kickdiary-web.vercel.app",
+        "health": "/api/health",
     }

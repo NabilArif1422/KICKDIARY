@@ -15,9 +15,8 @@ Program Studi: **Informatika**
 | **Website Live (Frontend Next.js 16)** | https://kickdiary-web.vercel.app |
 | **API Live (Backend FastAPI)** | https://kickdiary-api.vercel.app |
 | **API Healthcheck** | https://kickdiary-api.vercel.app/api/health |
-| **Dokumentasi Interaktif Swagger** | https://kickdiary-api.vercel.app/docs |
-| **Dokumen SRS v2.0 (Google Docs)** | [Software Requirements Specification (SRS) - KICKDIARY v2.0](https://docs.google.com/document/d/1lEL_ekl3jnnvL3eKprEz2hchhoi1eb-T5zNfTWjla1c/edit) |
-| **Dokumen SDD v2.0 (Google Docs)** | [Software Design Document (SDD) - KICKDIARY v2.0](https://docs.google.com/document/d/14GkHunfRN3PJjQtX4Po5dRPbDLAwPfB8Bw8Z95NGE3A/edit) |
+| **Dokumen SRS v2.0 (Google Docs)** | [Software Requirements Specification (SRS) - KICKDIARY v2.0](https://docs.google.com/document/d/1THiWY18qyNuPIibZmmEhgFb4MrwEH0jUU6zcIyfoK14/edit) |
+| **Dokumen SDD v2.0 (Google Docs)** | [Software Design Document (SDD) - KICKDIARY v2.0](https://docs.google.com/document/d/1kiUpGlwWZb0kx4xAiakNfPSe31VCuPZ4xh0ugeUJz2E/edit) |
 | **Pengujian Black-Box & White-Box (Google Sheets)** | [Pengujian Black-Box & White-Box - KICKDIARY v2.0 (11241066)](https://docs.google.com/spreadsheets/d/1fqdxZkHnG_2GepbIwr8G7bi1HYiqgKeUpD1IW8qA77o/edit) |
 
 ---
